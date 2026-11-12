@@ -1,0 +1,388 @@
+:root {
+  --bg: #f3f5f8;
+  --panel: #ffffff;
+  --ink: #1b2b4b;
+  --text: #2f3a4f;
+  --muted: #6b7486;
+  --line: #e2e7ee;
+  --accent: #2f6fe0;
+  --accent-soft: #eaf1fd;
+  --danger: #d33a4f;
+  --chat-w: 25vw;   /* a quarter of the screen (reply length is sized to it) */
+  font-family: 'Pretendard Variable', Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); }
+button { font: inherit; cursor: pointer; }
+#app { display: flex; height: 100vh; overflow: hidden; }
+
+/* Claude tool approval requests (progress is shown in the chat) */
+#runtime-panel { flex: none; max-height: 40%; overflow: auto; padding: 0 12px 10px; border-top: 1px solid var(--line); font-size: 13px; }
+.runtime-request { margin-top: 10px; overflow-wrap: anywhere; }
+.runtime-request + .runtime-request { padding-top: 10px; border-top: 1px solid var(--line); }
+.runtime-request label { display: block; margin: 8px 0; }
+.runtime-request input, .runtime-request textarea { box-sizing: border-box; display: block; width: 100%; margin-top: 5px; }
+.runtime-request pre { max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+#runtime-panel[hidden] { display: none; }
+/* chat */
+#chat { width: var(--chat-w); min-width: 300px; max-width: 70vw; display: flex; flex-direction: column; background: var(--panel); border-right: 1px solid var(--line); position: relative; }
+.chat-head { display: flex; gap: 6px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); position: relative; }
+#plan-select { flex: 1; min-width: 0; font: inherit; font-weight: 600; color: var(--ink); padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.icon-btn { width: 34px; height: 34px; border: 1px solid var(--line); background: #fff; border-radius: 8px; color: var(--ink); font-size: 17px; line-height: 1; }
+.icon-btn:hover { background: var(--accent-soft); }
+.menu { position: absolute; right: 52px; top: 48px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 30, 50, .12); padding: 4px; z-index: 10; display: flex; flex-direction: column; min-width: 150px; }
+.menu button { text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 6px; color: var(--ink); }
+.menu button:hover { background: var(--accent-soft); }
+.menu .danger { color: var(--danger); }
+.banner { margin: 10px 12px 0; padding: 10px 12px; background: #fff7e6; border: 1px solid #f3dca6; border-radius: 10px; font-size: 14px; color: #6a4a07; }
+.banner button { border: 0; background: none; color: var(--accent); font-weight: 600; padding: 0 2px; }
+#messages { flex: 1; overflow-y: auto; padding: 14px 14px 8px; display: flex; flex-direction: column; gap: 10px; }
+/* shown when a new reply arrives while the reader is scrolled up */
+#jump-latest { position: absolute; left: 50%; transform: translateX(-50%); z-index: 3; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--accent); font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: 0 3px 10px rgba(20, 40, 80, .18); }
+#jump-latest:hover { background: #eef4ff; }
+#jump-latest[hidden] { display: none; }
+.msg { max-width: 92%; padding: 10px 13px; border-radius: 14px; line-height: 1.55; font-size: 14.5px; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
+.msg.assistant { align-self: stretch; min-width: 0; max-width: 100%; padding: 10px 0; background: none; color: var(--text); border-radius: 0; }
+.msg.error { align-self: stretch; background: #fdecef; color: #8e1d2f; border: 1px solid #f6c5cf; font-size: 14px; }
+.msg.pending { color: var(--muted); font-style: italic; }
+.progress-log { align-self: stretch; display: flex; flex-direction: column; gap: 5px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #f7f9fc; font-size: 13px; color: var(--muted); }
+.progress-step { display: flex; align-items: center; gap: 8px; }
+.progress-step.running { color: var(--text); }
+.progress-mark { flex: none; width: 14px; height: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+.progress-step.done .progress-mark { color: #2f8a4f; }
+.progress-step.warn .progress-mark { color: #b7791f; }
+.progress-step.failed .progress-mark { color: #c0392b; }
+.progress-step.running .progress-mark { border: 2px solid #c9d3e3; border-top-color: var(--accent); border-radius: 50%; width: 10px; height: 10px; animation: progress-spin .9s linear infinite; }
+.progress-label { min-width: 0; }
+.progress-time { margin-left: auto; padding-left: 10px; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.thinking-indicator .progress-time { margin-left: 4px; padding-left: 0; }
+@keyframes progress-spin { to { transform: rotate(360deg); } }
+.delivery-status { display: block; margin-top: 5px; font-size: 12px; opacity: .8; }
+.msg p { margin: 0 0 6px; } .msg p:last-child { margin-bottom: 0; }
+.msg ol, .msg ul { margin: 4px 0 6px; padding-left: 20px; }
+.msg li { margin: 2px 0; }
+.msg .fix { margin-top: 6px; font-size: 12px; color: var(--muted); }
+.md-table-wrap { max-width: 100%; overflow-x: auto; margin: 10px 0 12px; border: 1px solid var(--line); border-radius: 8px; overscroll-behavior-x: contain; }
+.md-table { width: 100%; min-width: 20rem; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.md-table th, .md-table td { min-width: 6rem; padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.md-table th { background: #f5f7fb; font-weight: 700; white-space: nowrap; }
+.md-table strong { white-space: nowrap; }
+.md-table tbody tr:last-child td { border-bottom: 0; }
+.md-table .md-align-left { text-align: left; }
+.md-table .md-align-center { text-align: center; }
+.md-table .md-align-right { text-align: right; }
+.md-table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.msg code { font-family: Consolas, 'SFMono-Regular', monospace; font-size: .9em; background: #eef1f6; border-radius: 4px; padding: 1px 4px; }
+.msg pre { max-width: 100%; overflow-x: auto; margin: 10px 0; padding: 12px; background: #f5f7fb; border: 1px solid var(--line); border-radius: 8px; }
+.msg pre code { background: none; padding: 0; white-space: pre; }
+.badge { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 600; color: #11804a; background: #e4f6ec; border-radius: 999px; padding: 2px 8px; }
+.badge + .badge { margin-left: 6px; }
+/* the message whose drawing is on the canvas, and its bookmark at the edge of the chat */
+.badge.current { color: #fff; background: #2f6fde; }
+.msg.assistant.canvas-source { box-shadow: inset 3px 0 0 #2f6fde; padding-left: 12px; }
+.msg.assistant.canvas-source.flash { animation: canvas-source-flash 1.6s ease-out; }
+@keyframes canvas-source-flash { 0%, 30% { background: #e6efff; } 100% { background: transparent; } }
+#canvas-marks { position: absolute; right: 0; width: 18px; height: 0; z-index: 3; }
+.canvas-mark { position: absolute; right: 0; width: 18px; height: 14px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+/* pointers on the scrollbar track, like search hit marks: earlier drawings grey, the shown one blue */
+.canvas-mark::after { content: ""; position: absolute; right: 1px; top: 2px; width: 15px; height: 10px; background: #a9b3c7; clip-path: polygon(0 50%, 45% 0, 100% 0, 100% 100%, 45% 100%); }
+.canvas-mark.current { z-index: 1; }
+.canvas-mark.current::after { background: #2f6fde; }
+.canvas-mark:hover::after { background: #5b88d8; }
+.canvas-mark.current:hover::after { background: #2f6fde; }
+.canvas-mark .label { display: none; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 3px 8px; border-radius: 10px; background: #2f6fde; color: #fff; font-size: 11.5px; font-weight: 700; box-shadow: 0 1px 4px rgba(20, 40, 90, 0.25); }
+.canvas-mark:hover .label, .canvas-mark:focus-visible .label { display: block; }
+/* a tick the user made: a smaller green pointer (grey when taken back), under the drawings' pointers */
+.canvas-mark.tick::after { top: 3px; width: 11px; height: 8px; background: #2e9d57; }
+.canvas-mark.tick.undone::after { background: #b9bec7; }
+.canvas-mark.tick:hover::after { background: #1f7a41; }
+.canvas-mark.tick .label { background: #2e9d57; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+.canvas-mark.tick.undone .label { background: #7b8494; }
+.msg.done-note.flash { animation: done-note-flash 1.6s ease-out; }
+@keyframes done-note-flash { 0%, 30% { background: #bfe8cb; } 100% { background: #eef7ef; } }
+/* a change whose drawing can be opened on the canvas */
+button.badge.version { border: 0; font-family: inherit; cursor: pointer; }
+button.badge.version:hover { background: #cdeedb; }
+/* shown while an earlier drawing is on the canvas */
+#version-banner { align-self: center; display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border-radius: 999px; background: #fff4d6; color: #6a4a07; font-size: 13px; font-weight: 600; }
+#version-banner[hidden] { display: none; }
+#version-latest { border: 0; border-radius: 999px; padding: 4px 10px; background: #2f6fde; color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .msg.assistant.canvas-source.flash { animation: none; } }
+/* the drawing in progress, pinned above the chat input while its record in the chat is out of sight */
+#drawing-bar { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 12px; padding: 8px 10px 8px 12px; border: 1px solid #cfdcf3; border-bottom: 0; border-radius: 10px 10px 0 0; background: #f2f6fd; font-size: 13px; color: var(--text); }
+#drawing-bar[hidden] { display: none; }
+.drawing-spin { flex: none; width: 10px; height: 10px; border: 2px solid #c9d3e3; border-top-color: var(--accent); border-radius: 50%; animation: progress-spin .9s linear infinite; }
+.drawing-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.drawing-label:hover { text-decoration: underline; }
+.drawing-time { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+#drawing-stop { flex: none; border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 14px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+#drawing-stop:hover { color: var(--danger); border-color: #f0b8c2; }
+#drawing-stop:disabled { opacity: .6; cursor: default; }
+#composer { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+.composer-row { display: flex; gap: 8px; align-items: flex-end; width: 100%; }
+#chat-references, .message-references { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+.reference-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; border: 1px solid #cbdcf8; background: var(--accent-soft); color: var(--ink); border-radius: 8px; padding: 5px 8px; font-size: 12.5px; line-height: 1.4; text-align: left; }
+.reference-chip .reference-name { min-width: 0; overflow-wrap: anywhere; }
+.reference-kind { flex: none; color: var(--accent); font-weight: 700; }
+.reference-remove { flex: none; color: var(--muted); font-size: 16px; }
+.message-references { margin-bottom: 7px; white-space: normal; }
+.msg.user .reference-chip { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.4); color: #fff; }
+.msg.user .reference-kind { color: #fff; }
+#input { flex: 1; resize: none; font: inherit; font-size: 14.5px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); max-height: min(240px, 40vh); line-height: 1.45; overflow-y: hidden; }
+#input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+#send { border: 0; background: var(--accent); color: #fff; font-weight: 600; padding: 10px 14px; border-radius: 10px; }
+#send:disabled { opacity: .5; cursor: default; }
+/* while Claude answers and the box is empty, the send button stops the answer */
+#send.stop { background: #fff; color: #c0392b; border: 1px solid #e3a9a2; }
+#send.stop:hover { background: #fdecef; }
+
+#divider { width: 6px; margin-left: -3px; margin-right: -3px; cursor: col-resize; z-index: 5; }
+#divider:hover, #divider:focus { background: rgba(47, 111, 224, .25); outline: none; }
+
+/* board */
+#board { flex: 1; position: relative; overflow: hidden; background: var(--bg); }
+#canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; user-select: none; }
+#canvas.panning { cursor: grabbing; }
+#canvas text { font-family: 'Pretendard Variable', Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; }
+#canvas .page { filter: drop-shadow(0 2px 10px rgba(20, 30, 50, .08)); }
+#canvas .el:hover > :first-child { filter: drop-shadow(0 0 4px rgba(47, 111, 224, .55)); }
+#zoom { position: absolute; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 4px; box-shadow: 0 2px 8px rgba(20, 30, 50, .06); }
+#zoom button { border: 0; background: none; min-width: 30px; height: 28px; border-radius: 6px; color: var(--ink); font-size: 15px; }
+#zoom button:hover { background: var(--accent-soft); }
+#zoom-level { min-width: 46px; text-align: center; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* settings */
+dialog { border: 0; border-radius: 14px; padding: 0; width: min(440px, 92vw); box-shadow: 0 20px 60px rgba(20, 30, 50, .25); }
+dialog::backdrop { background: rgba(20, 30, 50, .35); }
+#settings-form { padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+#settings-form h2 { margin: 0 0 4px; font-size: 19px; color: var(--ink); }
+#settings-form label { display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 600; color: var(--ink); }
+#settings-form input, #settings-form select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.hint { margin: -4px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.err { margin: 0; color: var(--danger); font-size: 13px; min-height: 1em; }
+.row { display: flex; gap: 8px; align-items: center; }
+.grow { flex: 1; }
+#settings-form button { border: 0; padding: 9px 14px; border-radius: 8px; font-weight: 600; background: var(--accent); color: #fff; }
+#settings-form button.ghost { background: #eef1f6; color: var(--ink); }
+[hidden] { display: none !important; }
+
+/* nodes: drag to move, click for actions */
+#raster-viewport { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+#raster-viewport.panning { cursor: grabbing; }
+#raster-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#diagram-image { display: block; max-width: none; user-select: none; }
+/* the app's own drawing of the sketch, laid exactly over it (same pixel coordinates) */
+#scene-layer { position: absolute; left: 0; top: 0; pointer-events: none; font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+#scene-layer svg { display: block; width: 100%; height: 100%; }
+.sketch-scene { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+.sc-box { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.25; gap: 2px; padding: 2px 6px; box-sizing: border-box; overflow: hidden; }
+.sc-box.region { justify-content: flex-start; align-items: flex-start; text-align: left; padding: 8px 12px; }
+.sc-box.label { padding: 0; }
+.sc-box.fit { padding: 0; gap: 0; line-height: 1.22; letter-spacing: -0.03em; }
+.sc-t { word-break: keep-all; }
+/* the overview's numbered regions open their detail sheets */
+#sheet-regions { position: absolute; inset: 0; pointer-events: none; }
+/* each lab member's own face laid over the face circles the image model drew (positions found per image) */
+#face-patches { position: absolute; inset: 0; pointer-events: none; }
+.face-patch { position: absolute; border-radius: 50%; object-fit: cover; box-sizing: border-box; border: calc(2px * var(--inv, 1)) solid #fff; box-shadow: 0 0 0 calc(1px * var(--inv, 1)) rgba(0, 0, 0, .12); background: #fff; }
+/* a key-schedule day on a drawing: its steps stay clear, the rest fades */
+#raster-focus { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.sheet-region { position: absolute; pointer-events: auto; padding: 0; margin: 0; background: transparent; border: calc(3px * var(--inv, 1)) dashed rgba(47, 111, 224, .5); border-radius: calc(12px * var(--inv, 1)); cursor: zoom-in; transition: background .15s, border-color .15s; }
+.sheet-region:hover, .sheet-region:focus-visible { background: rgba(47, 111, 224, .08); border-style: solid; border-color: var(--accent); outline: none; }
+.sheet-region .open { position: absolute; right: calc(8px * var(--inv, 1)); top: calc(8px * var(--inv, 1)); padding: 6px 12px; border-radius: 16px; background: var(--accent); color: #fff; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; opacity: 0; transform: scale(var(--inv, 1)); transform-origin: top right; transition: opacity .15s; pointer-events: none; }
+.sheet-region:hover .open, .sheet-region:focus-visible .open { opacity: 1; }
+#raster-viewport.panning .sheet-region { cursor: grabbing; }
+/* items of a drawing (boxes found by the layout locator): a click adds the item to the chat as a reference */
+#node-hits { position: absolute; inset: 0; pointer-events: none; }
+/* blanks for missing information, drawn by the app on their item; they keep their screen size at any zoom */
+#gap-marks { position: absolute; inset: 0; pointer-events: none; }
+/* 2026-11-08, 동혁: the marks made the drawing busy (a sketch looked cleaner), so they show only for the item
+   pointed at or selected; the drawing keeps its own look (a card still to be confirmed is drawn dashed) */
+.gap-mark { position: absolute; box-sizing: border-box; border: calc(2.5px * var(--inv, 1)) dashed #e0892b; border-radius: calc(10px * var(--inv, 1)); opacity: 0; transition: opacity .12s; }
+.gap-mark.show { opacity: 1; }
+/* the app's drawing: what is still to be filled in turns orange while its item is pointed at or picked */
+#scene-layer .sc-un.hot { stroke: #d98a3a; }
+.node-hit.un-hot:not(.selected):hover { outline: none; }
+#scene-layer .sc-un-q.hot { fill: #d98a3a; }
+#scene-layer .sc-un-tag.hot { visibility: visible; }
+/* the delay's streams: one shows; pointing at or picking another late card shows its stream instead */
+/* folded until its late card is picked; then it unfolds from that card (fades in and opens out) */
+#scene-layer .sc-delay-band, #scene-layer .sc-delay-tags { display: inline; opacity: 0; visibility: hidden; transform: scale(.94); transform-box: view-box; transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s; pointer-events: none; }
+#scene-layer .sc-delay-band.pick, #scene-layer .sc-delay-tags.pick { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease; }
+#scene-layer .sc-un-pill.hot { border-color: #d98a3a !important; color: #97520f !important; }
+/* the blanks of an item ("기한: ?", "담당자: ?") as small tags across the card's top border, near its right
+   corner (2026-11-11, 동혁): off the card's words, clear of the done tick (top left corner), the D-day badge
+   (bottom right corner) and the change tags (bottom border). The anchor is the card's top right corner and keeps
+   the tags at their screen size at any zoom. */
+.gap-anchor { position: absolute; width: 0; height: 0; transform: scale(var(--inv, 1)); transform-origin: 0 0; pointer-events: none; }
+.gap-chips { position: absolute; right: 12px; top: 0; display: flex; gap: 3px; white-space: nowrap; transform: translateY(calc(-100% + 3px)); }
+.gap-chip { display: inline-flex; align-items: center; padding: 0 5px; border: 1px dashed #e0892b; border-radius: 999px; background: #fff8ef; color: #8a4b0b; font-size: 10px; font-weight: 600; line-height: 1.45; box-shadow: 0 0 0 1.5px #fff; }
+/* a tag that is known (담당: 나): plain, so only what is still open stands out */
+.gap-chip.known { border: 1px solid #c9ced8; background: #f5f6f8; color: #4a5262; }
+.gap-mark .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.node-hit { position: absolute; pointer-events: auto; padding: 0; margin: 0; background: transparent; border: calc(3px * var(--inv, 1)) solid transparent; border-radius: calc(10px * var(--inv, 1)); cursor: pointer; transition: background .12s, border-color .12s; }
+/* hover and the picked item are a ring outside the card, like the key schedule's highlight, with a white gap
+   between: a tint on the card was lost on the deep blue card of the item to do now (2026-11-08, 동혁) */
+.node-hit:hover, .node-hit:focus-visible { outline: calc(3px * var(--inv, 1)) solid rgba(47, 111, 224, .5); outline-offset: calc(5px * var(--inv, 1)); }
+.node-hit.selected { outline: calc(4px * var(--inv, 1)) solid var(--accent); outline-offset: calc(6px * var(--inv, 1)); box-shadow: 0 0 0 calc(6px * var(--inv, 1)) #fff; }
+#raster-viewport.panning .node-hit { cursor: grabbing; }
+/* the tick that marks an item done: faint until the item is pointed at or selected, green once done */
+.node-hit.done { background: rgba(110, 118, 135, .14); }
+.done-toggle { position: absolute; pointer-events: auto; width: 26px; height: 26px; padding: 0; margin: 0; border-radius: 50%; border: 2px solid #6b7385; background: #fff; color: #6b7385; font-size: 15px; font-weight: 800; line-height: 22px; text-align: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); opacity: 0; transform: translate(-35%, -35%) scale(var(--inv, 1)); transform-origin: center; transition: opacity .12s, background .12s; }
+/* a done item's tick stays on a drawing the app does not redraw; the app's own drawing marks it done itself */
+.node-hit:hover + .done-toggle, .node-hit:focus-visible + .done-toggle, .node-hit.selected + .done-toggle, .done-toggle:hover, .done-toggle:focus-visible, #node-hits:not(.clean) .done-toggle.on { opacity: 1; }
+.done-toggle:hover { background: #eceef2; }
+/* over a changed item's "바뀜"/"새로" tag, which the app's drawing draws on the card's bottom border: pressing confirms */
+.change-hit { position: absolute; pointer-events: auto; padding: 0; margin: 0; background: transparent; border: none; border-radius: 999px; cursor: pointer; z-index: 2; }
+/* on a drawing the image model drew: the tag itself, on the card's bottom border (centered), at its screen size */
+.change-anchor { position: absolute; width: 0; height: 0; transform: scale(var(--inv, 1)); transform-origin: 0 0; pointer-events: none; z-index: 2; }
+/* the same look as the tag the app's drawing draws (CHANGE_LOOK.tag) */
+.change-hit.change-chip { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); pointer-events: auto; padding: 1px 8px; border: 1.5px solid #fff; border-radius: 999px; background: #4a5262; color: #fff; font: 700 11px/1.4 inherit; white-space: nowrap; box-shadow: 0 1px 3px rgba(40, 20, 90, .3); }
+.change-hit.change-chip:hover, .change-hit.change-chip:focus-visible { outline: 2px solid #4a5262; outline-offset: 1px; background: #2e3440; }
+.change-hit:hover, .change-hit:focus-visible { background: rgba(255, 255, 255, .25); outline: calc(2px * var(--inv, 1)) solid #4a5262; outline-offset: calc(2px * var(--inv, 1)); }
+.done-toggle.on { background: #6b7385; color: #fff; }
+.done-toggle.on:hover { background: #575e6e; }
+/* the day an item was done, as a stamp just above its tick: a round red seal, slightly turned (2026-11-11) */
+.done-stamp { position: absolute; z-index: 2; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #d23c3c; box-shadow: inset 0 0 0 1.5px #fff, inset 0 0 0 2.5px #d23c3c; background: rgba(255, 255, 255, .88); color: #c62f2f; font-size: 9px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; transform: translate(-30%, -105%) rotate(-12deg) scale(var(--inv, 1)); transform-origin: 30% 100%; }
+.done-stamp b { font-size: 11px; font-weight: 900; }
+#canvas .el[data-node] { cursor: grab; }
+#canvas .el[data-kind="link"], #canvas .el[data-kind="link-label"] { cursor: pointer; }
+#canvas.dragging, #canvas.dragging .el[data-node] { cursor: grabbing; }
+#canvas .el.selected { filter: drop-shadow(0 0 6px rgba(47, 111, 224, .65)); }
+#canvas .el[data-kind="link"].selected .link-line { stroke: var(--accent); stroke-width: 5; }
+#canvas .el[data-kind="link"].selected path[fill]:not([fill="none"]) { fill: var(--accent); }
+#canvas .el[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+
+/* screen overlays: plan title on top, key schedule at the bottom of the board */
+#plan-head { position: absolute; left: 0; right: 0; top: 0; z-index: 4; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); padding: 12px 18px 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; }
+#plan-title { margin: 0; font-size: 24px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+#plan-subtitle { margin: 0; flex-basis: 100%; order: 2; font-size: 13px; opacity: .75; }
+#diagram-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+#diagram-actions .share-btn { margin-left: 0; }
+#sheet-tabs { flex-basis: 100%; order: 3; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.sheet-tab { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 18px; background: #fff; color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.sheet-tab .period { font-weight: 500; font-size: 12px; color: var(--muted); }
+.sheet-tab:hover { border-color: #9db8e6; }
+.sheet-tab.active { border-color: var(--accent); background: #eef4ff; color: var(--accent); }
+.sheet-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.reference-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 20px; color: var(--muted); background: white; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.reference-toggle[aria-checked="true"] { border-color: var(--accent); color: var(--accent); background: #eef4ff; }
+.switch-track { width: 26px; height: 15px; border-radius: 10px; background: #c5cbd5; position: relative; }
+.switch-track::after { content: ''; position: absolute; width: 11px; height: 11px; left: 2px; top: 2px; border-radius: 50%; background: white; transition: transform .15s; }
+.reference-toggle[aria-checked="true"] .switch-track { background: var(--accent); }
+.reference-toggle[aria-checked="true"] .switch-track::after { transform: translateX(11px); }
+.reference-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.reference-toggle:disabled { cursor: wait; opacity: .6; }
+#plan-schedule { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: rgba(255,255,255,.97); border-top: 1px solid var(--line); padding: 8px 12px 10px; }
+.ps-head { font-size: 14px; font-weight: 800; color: var(--ink); margin: 0 4px 6px; }
+/* the key schedule always spans the board's width: no scrolling, the cells share the width */
+.ps-days { display: flex; gap: 6px; overflow: hidden; padding-bottom: 2px; }
+.ps-day { flex: 1 1 0; min-width: 0; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 0; cursor: pointer; font: inherit; color: var(--text); display: flex; flex-direction: column; }
+.ps-day:hover { border-color: #9db8e6; }
+.ps-day.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(47,111,224,.25); }
+.ps-day .d { background: #e4effd; border-radius: 9px 9px 0 0; padding: 5px 4px; font-weight: 800; font-size: 13px; color: var(--ink); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.ps-day .t { padding: 6px 8px 8px; font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; word-break: keep-all; }
+.ps-day.goal { border-color: #e8334f; }
+.ps-day.goal .d { background: #fde3e8; color: #e8334f; }
+.ps-day.done .t { color: var(--muted); }
+/* "오늘": the items near or past their date; orange while one is due today or late */
+.ps-day.today { flex: 0 0 auto; min-width: 104px; border-color: #f2c79c; }
+.ps-day.today .d { background: #fff0e0; color: #8a3f00; }
+.ps-day.today.alarm { border-color: #d95c00; }
+.ps-day.today.alarm .d { background: #d95c00; color: #fff; }
+.ps-day.phase .d { background: #dde7f7; }
+/* the to-do list: the unfinished work in the order to do it (the first is what to do now) */
+.ps-todo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ps-todo-head { font-size: 12px; font-weight: 800; color: var(--muted); margin: 0 2px 1px; }
+.ps-todo-head span { font-weight: 600; }
+.ps-task { display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0; padding: 3px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; font-size: 12.5px; color: var(--text); cursor: pointer; text-align: left; }
+.ps-task:hover { border-color: #9db8e6; }
+.ps-task.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(47,111,224,.25); }
+.ps-task i { flex: 0 0 auto; width: 17px; height: 17px; border-radius: 50%; background: #e4e8f0; color: var(--ink); font-style: normal; font-weight: 800; font-size: 10.5px; line-height: 17px; text-align: center; }
+.ps-task .n { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ps-task .due { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.ps-task.first { border-color: #2f6fe0; background: #f2f6ff; }
+.ps-task.first i { background: #2f6fe0; color: #fff; }
+.ps-task.first .n { font-weight: 800; color: var(--ink); }
+.ps-task.soon .due { color: #b45f06; }
+.ps-task.dday .due { color: #d95c00; }
+.ps-task.late .due { color: #d0342c; }
+.ps-day.phase .t b { font-size: 13px; color: var(--ink); }
+.ps-day .t { display: flex; flex-direction: column; gap: 4px; }
+.ps-day .t .body { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* the diagram's step numbers, same navy circles, in their own row under the text */
+.ps-day .nums { display: flex; flex-wrap: wrap; gap: 2px; }
+.ps-day .num { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #1f3c66; color: #fff; font-family: inherit; font-weight: 800; font-size: 10.5px; line-height: 1; font-style: normal; }
+.ps-day.done .num { opacity: .42; }
+/* highlight from the schedule */
+#canvas.focusing .el[data-node], #canvas.focusing .el[data-kind="link"], #canvas.focusing .el[data-kind="link-label"] { transition: opacity .25s; }
+#canvas.focusing .el.dim { opacity: .18; }
+#canvas.focusing .el.hl > :first-child { filter: drop-shadow(0 0 7px rgba(47, 111, 224, .8)); }
+
+/* "한눈에 보기" switch at the right of the title bar */
+.share-btn { margin-left: auto; align-self: center; font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); background: #fff; border: 1px solid var(--accent); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.share-btn:disabled { opacity: .6; cursor: default; }
+.share-note { align-self: center; font-size: 12.5px; color: var(--muted); user-select: all; }
+/* finished nodes and links are faint; highlighting from the schedule brings them back */
+#canvas.focusing .el.hl { opacity: 1; }
+
+/* numbered answers under the assistant's question */
+.choices { align-self: flex-start; width: min(92%, 380px); display: flex; flex-direction: column; gap: 6px; margin-top: -4px; }
+.ch-hint { font-size: 12px; color: var(--muted); margin: 0 2px; }
+.choices .ch { display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 10px; color: var(--ink); font-size: 14px; }
+.choices.active .ch:hover { border-color: var(--accent); background: var(--accent-soft); }
+.choices .ch:disabled { cursor: default; color: var(--muted); background: #fafbfc; }
+.choices .ch.picked { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
+.choices .ch.on { border-color: var(--accent); background: var(--accent-soft); }
+.ch-k { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #eef1f6; color: var(--ink); font-size: 12.5px; font-weight: 800; }
+.choices .ch.on .ch-k, .choices .ch.picked .ch-k { background: var(--accent); color: #fff; }
+.ch-other { display: flex; align-items: center; gap: 8px; border: 1px dashed #c9d2df; border-radius: 10px; padding: 5px 6px 5px 10px; background: #fff; }
+.ch-other input { flex: 1; min-width: 0; border: 0; font: inherit; font-size: 14px; color: var(--ink); outline: none; padding: 4px 0; }
+.ch-other button, .ch-send { border: 0; background: var(--accent); color: #fff; font-weight: 600; font-size: 13px; padding: 6px 10px; border-radius: 8px; }
+.ch-send { align-self: flex-start; }
+.ch-send:disabled { opacity: .45; cursor: default; }
+#zoom #reset-layout, #zoom #zoom-fit, #zoom #sketch-toggle { padding: 0 8px; }
+/* a change proposed by the AI, waiting for the user's confirmation */
+#canvas .page.band { filter: drop-shadow(0 2px 10px rgba(20, 30, 50, .08)); }
+/* demo only: the next scripted message waits in the chat box as grey text (Tab completes it) */
+#input.demo-ghost::placeholder { color: #a3acba; }
+.day-divider { display: flex; align-items: center; gap: 10px; margin: 6px 0; color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.day-divider::before, .day-divider::after { content: ''; flex: 1; border-top: 2px dashed #c9d2df; }
+
+/* a check-in the AI started: the message shows its items on the board when clicked */
+.msg.assistant.checkin { cursor: pointer; border-left: 3px solid var(--accent); padding-left: 10px; border-radius: 4px; transition: background .12s; }
+.msg.assistant.checkin:hover, .msg.assistant.checkin:focus-visible { background: rgba(47, 111, 224, .06); outline: none; }
+.msg.assistant.checkin.active { background: rgba(47, 111, 224, .1); }
+.badge.checkin-badge { background: var(--accent-soft, #e8f0fd); color: var(--accent); }
+
+/* browser notifications for this tab (on in this browser only) */
+.notify-btn { margin-left: auto; margin-right: 6px; color: var(--muted, #667); border-color: var(--line, #d5dbe5); }
+.notify-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.notify-btn + .share-btn { margin-left: 0; }
+
+/* local files attached to a message (development copy on this Mac) */
+#chat.file-drop::after { content: '여기에 놓으면 파일을 첨부해요'; position: absolute; inset: 8px; z-index: 50; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--accent); border-radius: 12px; background: color-mix(in srgb, var(--panel) 85%, transparent); color: var(--accent); font-weight: 600; pointer-events: none; }
+#chat-files { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.file-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; border: 1px solid var(--line, #d5dbe5); background: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12.5px; cursor: pointer; }
+.file-chip .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.file-chip.uploading { opacity: .6; cursor: progress; }
+.file-chip.failed { border-color: #d33; color: #b22; }
+/* what the AI thought on the way: faint, three lines until clicked */
+.msg.thought { align-self: stretch; max-width: 100%; padding: 2px 0 2px 10px; border-left: 2px solid var(--line); background: none; border-radius: 0; color: var(--muted); font-size: 13px; line-height: 1.5; white-space: pre-wrap; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.msg.thought.open { display: block; -webkit-line-clamp: unset; }
+.thought-label { font-size: 11px; font-weight: 700; margin-right: 6px; }
+/* a line for an item the user ticked done on the diagram */
+.msg.done-note { align-self: center; max-width: 90%; padding: 3px 12px; border-radius: 999px; background: #eef7ef; color: #3d7a4d; font-size: 12.5px; }
+.msg.done-note.undone { background: #f2f2f2; color: #666; }
+.msg.done-note p { margin: 0; }
+/* the app's clock moved on the dashboard (development) */
+#clock-badge { flex: none; padding: 3px 8px; border-radius: 999px; background: #fff3d6; color: #8a5a00; border: 1px solid #f0d28a; font-size: 12px; font-weight: 600; white-space: nowrap; }
+#clock-badge[hidden] { display: none; }
+/* an item near its date (D-3 to D-Day) or past it, on a drawing the app does not redraw itself: a ring outside
+   the item and a large badge on its bottom right corner, in the colors of the app's drawing (deeper as the date comes) */
+.node-hit.urgent { outline: calc(var(--u-width, 0px) * var(--inv, 1)) solid var(--u-stroke, transparent); outline-offset: calc(6px * var(--inv, 1)); border-radius: calc(10px * var(--inv, 1)); }
+.urgent-badge { position: absolute; right: 0; bottom: 0; padding: 0 6px; border-radius: 999px; background: var(--u-fill); color: var(--u-ink); border: 1px solid var(--u-edge); font-size: 10px; font-weight: 700; line-height: 1.5; white-space: nowrap; transform: translate(45%, 75%) scale(var(--inv, 1)); transform-origin: center; pointer-events: none; }
+/* the board's stage beside its title */
