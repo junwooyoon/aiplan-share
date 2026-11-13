@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+<title>P06 세션 재연</title>
+<link rel="stylesheet" href="dashboard.css">
+<style>
+  /* the shared page is only the replay: it fills the window; on a narrow screen the app sits above the steps */
+  html, body { height: 100%; }
+  .share-note { color: var(--muted); font-size: 13px; }
+  @media (max-width: 820px) {
+    .stage { flex-direction: column; }
+    #rp-frame { flex: none; height: 62vh; }
+    #rp-side { width: auto; border-left: 0; border-top: 1px solid var(--line); flex: 1; }
+    .bar .keys { display: none; }
+  }
+</style>
+<section id="replay">
+  <header class="bar">
+    <h1>P06 재연</h1>
+    <span class="share-note">특허 포트폴리오 산학 프로젝트 · 2026. 11. 13. 세션 · 읽기 전용</span>
+    <span class="grow"></span>
+    <span class="muted small keys">← → 키로 한 단계씩 · Home / End 처음과 끝 · 오른쪽 목록을 눌러 바로 이동</span>
+    <button type="button" id="rp-prev" title="이전 단계 (←)">◀</button>
+    <span id="rp-count" class="rp-count"></span>
+    <button type="button" id="rp-next" class="primary" title="다음 단계 (→)">▶</button>
+  </header>
+  <div class="stage">
+    <iframe id="rp-frame" title="재연 화면"></iframe>
+    <aside id="rp-side">
+      <div class="ev-head">
+        <div class="label" id="rp-when"></div>
+        <div id="rp-kind" class="rp-kind">불러오는 중…</div>
+        <div id="rp-text" class="rp-text"></div>
+      </div>
+      <div id="rp-cards" class="rp-cards"></div>
+      <ol id="rp-steps" class="rp-steps"></ol>
+    </aside>
+  </div>
+  <input type="range" id="rp-bar" min="0" value="0" step="1" aria-label="단계">
+</section>
+<script type="module" src="replay.js"></script>
+</body>
+</html>
