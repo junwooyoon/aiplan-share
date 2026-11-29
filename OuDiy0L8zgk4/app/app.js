@@ -2098,6 +2098,6 @@ export async function loadFonts() {
   // on the dashboard. It reaches the app only through this bridge; without the add-on the import fails quietly.
   import('./experiment/client.js').then(mod => mod.start?.({
     state, openPlan, drawPlan, renderMessages, showVersion, clockMoved, renderClockBadge, renderReferences, insets,
-    get canvas() { return canvas; }, get viewport() { return canvas === rasterCanvas ? rasterViewport : svg; },
+    get canvas() { return canvas; }, get viewport() { return canvas === rasterCanvas ? rasterViewport : canvas === cardCanvas ? cardViewport : svg; },
   })).catch(() => {});
 })();

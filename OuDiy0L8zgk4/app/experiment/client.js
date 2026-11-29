@@ -216,6 +216,8 @@ async function replay(app, boardId) {
   const base = app.state.current;
   if (!boardId || base?.id !== boardId) { note.textContent = '이 보드를 열 수 없습니다'; note.classList.add('off'); return; }
   const blank = { version: base.plan?.version || 5, title: '', nodes: [], links: [], notes: [] };   // before the first drawing
+  let lastBoard = null;
+  const boardKey = (plan, step) => JSON.stringify([plan.nodes?.length || 0, plan.links?.length || 0, JSON.stringify(plan).length, JSON.stringify(step.cardLayout || null).length, JSON.stringify(step.positions || {}).length, step.sheet || '']);
   const show = step => {
     const s = app.state;
     // a record no live update replaces: the app keeps whichever has the higher revision
@@ -224,7 +226,9 @@ async function replay(app, boardId) {
     s.current = { ...base, plan, pending: null, drawing: null, runtime: null, messages: step.messages || [], revision: Number.MAX_SAFE_INTEGER, seen: step.seen || null, ...('cardLayout' in step ? { cardLayout: step.cardLayout, positions: step.positions || {} } : {}) };
     s.viewKey = null; s.sheet = sheet; s.references = Array.isArray(step.references) ? step.references : [];
     if (step.day) { setClockOffset(Date.parse(`${step.day}T12:00:00+09:00`) - Date.now()); app.renderClockBadge(); }
-    app.renderMessages(); app.drawPlan({ refit: true });
+    // (fitted again only when the board changed: a zoom or move the viewer made stays while the chat goes on; 2026-11-30)
+    const key = boardKey(plan, step);
+    app.renderMessages(); app.drawPlan({ refit: key !== lastBoard }); lastBoard = key;
     // the newest message in view: from its first line when it is taller than the chat
     const box = $('#messages'), last = box?.lastElementChild;
     if (last && last.offsetHeight > box.clientHeight) box.scrollTop = last.offsetTop - box.offsetTop; else if (box) box.scrollTop = box.scrollHeight;
@@ -251,5 +255,10 @@ async function replay(app, boardId) {
   document.addEventListener('pointerdown', e => { if (inside(app.viewport, e) && app.canvas) drag = { x: e.clientX, y: e.clientY }; });
   document.addEventListener('pointermove', e => { if (!drag || !app.canvas) return; const v = app.canvas.view; app.canvas.set({ k: v.k, x: v.x + e.clientX - drag.x, y: v.y + e.clientY - drag.y }); drag = { x: e.clientX, y: e.clientY }; });
   document.addEventListener('pointerup', () => { drag = null; });
+  // the board's own −, + and 맞춤 work under the cover: a press on one is passed to it (2026-11-30, the user: the replayed board
+  // must zoom and move too)
+  document.addEventListener('click', e => {
+    for (const id of ['zoom-out', 'zoom-in', 'zoom-fit']) { const b = document.getElementById(id); if (b && !b.hidden && b.offsetParent && inside(b, e)) { b.click(); return; } }
+  });
   window.parent.postMessage({ type: 'exp-replay-ready', boardId }, '*');
 }
