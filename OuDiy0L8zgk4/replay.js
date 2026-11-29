@@ -2,8 +2,8 @@
 // → shows the next thing that happened (a message, a drawing, a tick, a date move with its card), ← goes back.
 // The left side is the app itself showing that moment (app/, drawn by app/experiment/client.js); the right side says
 // what the step is, shows the event cards sent by then and lists every step.
-import { esc, shortDay, periodText } from './common.js';
-import { stepMessage, drawDoc, resetDocPick } from './replay-extra.js';
+import { esc, shortDay, periodText } from './common.js?v=mx2h00am';
+import { stepMessage, drawDoc, resetDocPick } from './replay-extra.js?v=mx2h00am';
 
 const $ = s => document.querySelector(s);
 const KIND = { green: '✓', orange: '⚡', blue: '★', script: '📄' };
@@ -136,6 +136,6 @@ try {
   data = await (await fetch('app/data/replay.json')).json();
   list.innerHTML = data.steps.map((s, i) => `<li class="${esc(s.kind)}" data-n="${i}"><span class="n">${i}</span><span class="t">${esc(time(s.at))}</span><span class="what"><b>${esc(s.label)}</b>${esc(s.text)}</span></li>`).join('');
   n = Math.min(data.steps.length - 1, Math.max(0, Number(location.hash.slice(1)) || 0));
-  frame.src = `app/index.html?replay=${encodeURIComponent(data.code)}&board=${encodeURIComponent(data.board.id)}`;
+  frame.src = `app/index.html?v=mx2h00am&replay=${encodeURIComponent(data.code)}&board=${encodeURIComponent(data.board.id)}`;
   draw();
 } catch (err) { $('#rp-kind').textContent = `재연 기록을 읽지 못했습니다: ${err.message}`; }

@@ -1,7 +1,7 @@
 // A larger raster plan is drawn as an overview (a map of the phases) plus one
 // detail sheet per phase. Shared by the app, the share page and the server.
-import { gapTexts } from './gaps.js';
-import { isExternal } from './plan-model.js';
+import { gapTexts } from './gaps.js?v=mx2h00am';
+import { isExternal } from './plan-model.js?v=mx2h00am';
 export const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥'];
 const md = iso => { const [, m, d] = String(iso).split('-'); return m && d ? `${Number(m)}/${Number(d)}` : String(iso); };
 // The app numbers sheets itself; a number the agent put in front of a title is dropped.

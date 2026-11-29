@@ -1,5 +1,5 @@
-import { effectiveDesign, finite, normalizeDocument } from './document.js';
-import { measure, wrap } from './text.js';
+import { effectiveDesign, finite, normalizeDocument } from './document.js?v=mx2h000w';
+import { measure, wrap } from './text.js?v=mx2h000w';
 
 const intersects = (a, b, pad = 0) => a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
 const bounds = n => ({ x: n.cx - n.hw, y: n.cy - n.hh, w: n.hw * 2, h: n.hh * 2 });

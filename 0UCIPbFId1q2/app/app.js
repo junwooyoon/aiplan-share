@@ -1,24 +1,24 @@
-import { createCanvas } from './canvas.js';
-import { layoutPlan } from './diagram/layout.js';
-import { renderScene } from './diagram/render.js';
-import { clearMeasureCache } from './diagram/text.js';
-import { normalizePlan, scheduleCells, DONE_KINDS, urgencyOf, todoOrder, todoFocus, delayImpact } from './diagram/plan-model.js';
-import { setClockOffset, clockOffset, appNow, appToday } from './clock.js';
-import { GREETING } from './greeting.js';
-import { DEMO_STEPS, isDemoPlan, nextDemoStep } from './demo-script.js';
-import { createCodexUI, runActive } from './codex-ui.js';
-import { resolveReferences, referenceKey, referenceLabel, MAX_REFERENCES } from './diagram/references.js';
-import { renderMarkdown } from './markdown.js';
-import { effectiveDesign } from './diagram/document.js';
-import { planSheets, rasterCalendarDays, sheetPhases, diagramKey, sceneTexts, periodCells } from './diagram/sheets.js';
-import { renderScene as drawSketchScene, fitSceneText, NEXT_LOOK, cardNodeIds, DELAY_FLOW, delayTone } from './diagram/scene-render.js';
-import { animateSceneEdit } from './diagram/scene-motion.js';
-import { createCardBoard, CARD_KINDS, cardKind } from './diagram/card-board.js';
-import { planChanges } from './diagram/changes.js';
-import { nowSet, watchSet, namedIn, lensContract } from './diagram/plan-lens.js';
-import { lensIntent, maybeQuestion } from './diagram/lens-intent.js';
-import { flowSet, flowItems } from './diagram/plan-flow.js';
-import * as baseLens from './diagram/board-lens.js';
+import { createCanvas } from './canvas.js?v=mx2h000w';
+import { layoutPlan } from './diagram/layout.js?v=mx2h000w';
+import { renderScene } from './diagram/render.js?v=mx2h000w';
+import { clearMeasureCache } from './diagram/text.js?v=mx2h000w';
+import { normalizePlan, scheduleCells, DONE_KINDS, urgencyOf, todoOrder, todoFocus, delayImpact } from './diagram/plan-model.js?v=mx2h000w';
+import { setClockOffset, clockOffset, appNow, appToday } from './clock.js?v=mx2h000w';
+import { GREETING } from './greeting.js?v=mx2h000w';
+import { DEMO_STEPS, isDemoPlan, nextDemoStep } from './demo-script.js?v=mx2h000w';
+import { createCodexUI, runActive } from './codex-ui.js?v=mx2h000w';
+import { resolveReferences, referenceKey, referenceLabel, MAX_REFERENCES } from './diagram/references.js?v=mx2h000w';
+import { renderMarkdown } from './markdown.js?v=mx2h000w';
+import { effectiveDesign } from './diagram/document.js?v=mx2h000w';
+import { planSheets, rasterCalendarDays, sheetPhases, diagramKey, sceneTexts, periodCells } from './diagram/sheets.js?v=mx2h000w';
+import { renderScene as drawSketchScene, fitSceneText, NEXT_LOOK, cardNodeIds, DELAY_FLOW, delayTone } from './diagram/scene-render.js?v=mx2h000w';
+import { animateSceneEdit } from './diagram/scene-motion.js?v=mx2h000w';
+import { createCardBoard, CARD_KINDS, cardKind } from './diagram/card-board.js?v=mx2h000w';
+import { planChanges } from './diagram/changes.js?v=mx2h000w';
+import { nowSet, watchSet, namedIn, lensContract } from './diagram/plan-lens.js?v=mx2h000w';
+import { lensIntent, maybeQuestion } from './diagram/lens-intent.js?v=mx2h000w';
+import { flowSet, flowItems } from './diagram/plan-flow.js?v=mx2h000w';
+import * as baseLens from './diagram/board-lens.js?v=mx2h000w';
 // the to-do list's first two items (ids), marked on the drawing
 // the app's time of day in Korea ('14:49'): an item due today is late once its time is past
 const appTime = () => new Date(appNow()).toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' });
@@ -26,9 +26,9 @@ const lateKey = plan => (plan ? [...(delayImpact(plan, appToday(), appTime())?.l
 // "1 지금", "2 다음" go on decided work only: not on an event, a deadline or the goal, nor on an item still to be
 // confirmed (2026-11-14, a thesis scenario: with no work decided yet, the open lab day itself was "1 지금")
 const nextTodos = plan => (plan ? todoOrder(plan, appToday()).filter(t => (t.node.kind || t.node.type) === 'task' && t.node.data?.status !== 'open').slice(0, 2).map(t => t.node.id) : []);
-import { nestedIds, partOf, cardTags } from './diagram/gaps.js';
-import { linkLayerSvg, tagsGoUnder, tagBlock } from './diagram/plan-links.js';
-import { pictureInk } from './diagram/picture-ink.js';
+import { nestedIds, partOf, cardTags } from './diagram/gaps.js?v=mx2h000w';
+import { linkLayerSvg, tagsGoUnder, tagBlock } from './diagram/plan-links.js?v=mx2h000w';
+import { pictureInk } from './diagram/picture-ink.js?v=mx2h000w';
 
 const $ = s => document.querySelector(s);
 const state = { plans: [], versionPlans: new Map(), viewKey: null, settings: {}, current: null, mock: false, sending: false, fitted: null, scene: null, positions: {}, references: [], wrap: false,   // the wrapped one-screen view was removed (2026-10-20); a long plan is split into canvases instead
@@ -2096,7 +2096,7 @@ export async function loadFonts() {
   await openPlan(state.plans.some(p => p.id === last) ? last : state.plans[0].id);
   // Experiment add-on (experiment/public/client.js): reports what this page shows, or mirrors a participant's page
   // on the dashboard. It reaches the app only through this bridge; without the add-on the import fails quietly.
-  import('./experiment/client.js').then(mod => mod.start?.({
+  import('./experiment/client.js?v=mx2h000w').then(mod => mod.start?.({
     state, openPlan, drawPlan, renderMessages, showVersion, clockMoved, renderClockBadge, renderReferences, insets,
     get canvas() { return canvas; }, get viewport() { return canvas === rasterCanvas ? rasterViewport : canvas === cardCanvas ? cardViewport : svg; },
   })).catch(() => {});

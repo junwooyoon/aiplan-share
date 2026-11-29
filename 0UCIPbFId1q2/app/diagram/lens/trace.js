@@ -16,8 +16,8 @@
 // 200ms. The camera, when it must move to show the lit cards (app.js frameLens), moves first and the band is drawn after.
 // Same contract as board-lens.js: paintLens(stage, viewport, plan, lens, { onClose, top, board }); lit cards carry
 // .lens-on (app.js frames them, tools/lens-check.mjs counts them).
-import { cardKind, handovers } from '../card-geometry.js';
-import { barClearance as baseClearance } from '../board-lens.js';
+import { cardKind, handovers } from '../card-geometry.js?v=mx2h000w';
+import { barClearance as baseClearance } from '../board-lens.js?v=mx2h000w';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const WORK = ['task', 'milestone', 'deliverable', 'goal'];

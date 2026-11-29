@@ -5,7 +5,7 @@
 // is kept per board in this browser (localStorage), can be undone step by step, and named versions can be saved and
 // gone back to. It works on the drawn SVG only (public/diagram/scene-render.js marks its parts: .ed-el, data-el="line",
 // .ed-bg); the plan and the published picture are not touched.
-import { smoothPath, roundedPath } from './scene-render.js';
+import { smoothPath, roundedPath } from './scene-render.js?v=mx2h000w';
 
 const KIND_NAMES = { task: '할 일', milestone: '일정(마감)', event: '일정(행사)', deliverable: '결과물', goal: '목표', memo: '메모(포스트잇)', person: '인물', card: '카드' };
 // Korean faces (2026-11-24, the user: only the Latin letters changed): the Nanum faces ship with macOS; the rest come

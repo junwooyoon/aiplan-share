@@ -3,7 +3,7 @@
 // "주의해야 하는 일은?"; it stays lit until the user lets it go). Computed from the plan, never guessed: the same plan
 // gives the same answer (docs research ③: 'now' is the front of the topological order, the risks are flags with reasons).
 // No DOM here.
-import { cardKind, handovers, undrawn } from './card-geometry.js';
+import { cardKind, handovers, undrawn } from './card-geometry.js?v=mx2h00am';
 
 const DAY = 86400e3;
 // the last sound of a word, for 을/를, 이/가, 와/과, 로/으로: the final consonant's index of its last Korean letter (0:

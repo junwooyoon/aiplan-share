@@ -2,8 +2,8 @@
 // draws them over the picture, from card to card, where the cards were found (2026-11-13, 동혁: the image
 // model drew a link of the plan to the wrong card, and nothing caught it). Shared by the page and the server
 // (the image prompt names each card's kind and its color).
-import { partOf, showsGaps, cardTags } from './gaps.js';
-import { isSelfName, personOfFace } from './lab-people.js';
+import { partOf, showsGaps, cardTags } from './gaps.js?v=mx2h00am';
+import { isSelfName, personOfFace } from './lab-people.js?v=mx2h00am';
 
 // The kinds of node, each drawn in its own color. Everything not named here is "그 밖" (ideas, questions,
 // hypotheses, decisions, outside schedules): white, so the four kinds and the goal stand out.

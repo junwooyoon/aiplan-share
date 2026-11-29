@@ -12,8 +12,8 @@
 //   handoffs: [{ from, person, to }] work handed to a person who does the next work with it (card-geometry.js handovers)
 //   here:     the work to do now (nowSet), where the user stands on the path
 // No DOM here.
-import { cardKind, handovers } from './card-geometry.js';
-import { nowSet } from './plan-lens.js';
+import { cardKind, handovers } from './card-geometry.js?v=mx2h000w';
+import { nowSet } from './plan-lens.js?v=mx2h000w';
 
 const dayMs = s => (s ? Date.parse(`${String(s).slice(0, 10)}T00:00:00Z`) : null);
 const WORK = ['task', 'milestone', 'deliverable', 'goal'];

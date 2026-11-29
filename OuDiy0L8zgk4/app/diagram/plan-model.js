@@ -6,8 +6,8 @@
 // earlier parts of the board stay as they are.
 // Positions are never stored; the layout engine derives them.
 
-import { normalizeDocument } from './document.js';
-import { normalizeContent } from './content.js';
+import { normalizeDocument } from './document.js?v=mx2h00am';
+import { normalizeContent } from './content.js?v=mx2h00am';
 export const NODE_TYPES = ['person', 'event', 'task', 'deliverable', 'goal'];
 export const PERSON_KINDS = ['self', 'supervisor', 'expert', 'peer', 'client', 'other'];
 export const DELIVERABLE_KINDS = ['document', 'system', 'data', 'presentation', 'email', 'other'];
@@ -27,7 +27,7 @@ export const FACES = [
   { id: 'unknown-wavy-hair', file: 'unknown-wavy-hair.png', hint: '얼굴 모름, 웨이브 머리 여성' },
   { id: 'unknown-bald', file: 'unknown-bald.png', hint: '얼굴 모름, 민머리 남성' },
 ];
-import { findLabMemberIn, isSelfName } from './lab-people.js';
+import { findLabMemberIn, isSelfName } from './lab-people.js?v=mx2h00am';
 // A hand-over: a piece of work passes its result to a person, who does the next piece (2026-11-16, 사용자: 템플릿 배포는
 // 김건우·우상영에게 직접 하는 것이니 배포 다음에 두 사람이 들어가고, 두 사람에게 예산안 작성이 이어진다). Recorded as
 // work → person and person → their work, with no work → work link between. The order of the work, the delay it carries

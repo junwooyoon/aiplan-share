@@ -24,6 +24,16 @@ export function createCanvas(svg, world, { onZoom } = {}) {
     else { view.x -= e.deltaX; view.y -= e.deltaY; apply(); }
   }, { passive: false });
 
+  // Safari sends a trackpad pinch as gesture events (scale since the gesture began), not as ctrl + wheel (2026-11-30)
+  let pinch = null;
+  svg.addEventListener('gesturestart', e => { e.preventDefault(); pinch = view.k; }, { passive: false });
+  svg.addEventListener('gesturechange', e => {
+    e.preventDefault(); if (pinch == null) return;
+    const r = svg.getBoundingClientRect(), px = (e.clientX ?? r.left + r.width / 2) - r.left, py = (e.clientY ?? r.top + r.height / 2) - r.top;
+    zoomAt(px, py, clampK(pinch * e.scale) / view.k);
+  }, { passive: false });
+  svg.addEventListener('gestureend', e => { e.preventDefault(); pinch = null; }, { passive: false });
+
   let drag = null;
   svg.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;

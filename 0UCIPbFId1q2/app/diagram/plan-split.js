@@ -3,8 +3,8 @@
 // Tangle = arrow crossings (not right next to a shared end) + arrows that run across most of the canvas.
 // People are inputs: a split point is a node every non-person flow passes through, and a person who also joins
 // something after it is drawn again on the lower canvas (as continuing a plan does).
-import { normalizePlan, gatherNodes } from './plan-model.js';
-import { layoutPlan } from './layout.js';
+import { normalizePlan, gatherNodes } from './plan-model.js?v=mx2h000w';
+import { layoutPlan } from './layout.js?v=mx2h000w';
 
 export const SPLIT_FROM = 6;        // tangle from which a split is offered
 const SCREEN = { w: 1100, h: 700 };  // a typical board, for a layout comparable between candidates

@@ -2,7 +2,7 @@
 // The text is a small markdown: "## 절", "- 불렛" (two spaces a level), "| 표 |" rows, plain lines.
 // A budget table (experiment/public/budget-math.js) works out its own totals: the 합계 row at the bottom (its label
 // spread over the empty cells before the total, gray, as in the budget form the user showed) and a person's 합계.
-import { computedColumns, computeTable, num, fmt } from './budget-math.js';
+import { computedColumns, computeTable, num, fmt } from './budget-math.js?v=mx2h00am';
 export const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; else if (['LI', 'TD', 'TH', 'P'].includes(tag.toUpperCase())) e.append(document.createElement('br')); return e; };
 export function renderDoc(md, { today } = {}) {
   const frag = document.createDocumentFragment();

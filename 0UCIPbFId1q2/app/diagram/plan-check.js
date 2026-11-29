@@ -3,7 +3,7 @@
 //   R1 a task that writes or makes something (작성, 완성, 제작, 만들기) leads on through its result
 //   R3 a task, result or event that leads nowhere is joined to the goal (on a split plan, to its period's gather point)
 // Not fixed here: reversed dates (which date is wrong is unknown), task size (needs a split the user decides).
-import { normalizePlan } from './plan-model.js';
+import { normalizePlan } from './plan-model.js?v=mx2h000w';
 
 const MAKES = /\s*(작성|완성|제작|만들기)$/;
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };

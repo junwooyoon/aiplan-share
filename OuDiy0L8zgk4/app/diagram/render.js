@@ -1,11 +1,11 @@
 // Render: scene -> SVG markup in the professor's diagram style. Every element is its own
 // <g class="el" data-kind data-id> so it can be picked, highlighted or edited later.
-import { C, NODE, SIZE } from './theme.js';
-import { lineHeight } from './text.js';
-import { icon } from './icons.js';
-import { facePath } from './plan-model.js';
-import { circled } from './layout.js';
-import { renderDocumentScene } from './document-render.js';
+import { C, NODE, SIZE } from './theme.js?v=mx2h00am';
+import { lineHeight } from './text.js?v=mx2h00am';
+import { icon } from './icons.js?v=mx2h00am';
+import { facePath } from './plan-model.js?v=mx2h00am';
+import { circled } from './layout.js?v=mx2h00am';
+import { renderDocumentScene } from './document-render.js?v=mx2h00am';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const n1 = v => (Math.round(v * 10) / 10).toString();

@@ -2,7 +2,7 @@
 // step since 2026-11-15 (사용자: everything the participant did should be in the replay): the items they had pressed
 // on the drawing (their blanks and tags show), the sheet open, the "바뀜"/"새로" tags on the drawing, and the result
 // document as they had it (experiment/replay.mjs puts these on each step).
-import { renderDoc, el, budgetSummary } from './result-doc.js';
+import { renderDoc, el, budgetSummary } from './result-doc.js?v=mx2h00am';
 
 // what the app in the frame is sent to draw this step (experiment/public/client.js)
 export const stepMessage = (data, s) => ({

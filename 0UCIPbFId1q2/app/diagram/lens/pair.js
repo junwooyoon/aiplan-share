@@ -18,8 +18,8 @@
 // Motion, each part saying something: the rings close and the badges pop in the order of the path, a short stagger, all
 // lit within about 400ms (2026-11-27 round 1: the order's sweep line ran into empty canvas and read as a glitch, so it is
 // gone); the camera glide to the lit cards and back is app.js's (frameLens, clearLens).
-import { namedIn } from '../plan-lens.js';
-import { placeBar } from '../board-lens.js';
+import { namedIn } from '../plan-lens.js?v=mx2h000w';
+import { placeBar } from '../board-lens.js?v=mx2h000w';
 
 const POP_MS = 90, SPAN_MS = 240;
 // the stagger: the next one POP_MS later, the whole set within SPAN_MS however many there are

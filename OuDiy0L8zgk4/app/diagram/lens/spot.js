@@ -13,8 +13,8 @@
 // faces and goal flag read as 'done'; public/lens/spot.css).
 // When the lens goes (one press on the board, 닫기, Esc), everything settles back together in 200ms, then the classes go.
 // Nothing here moves a card or changes a card's box (lens-check counts a card moved by > 1px): the rise is a shadow.
-import * as base from '../board-lens.js';
-import { cardKind, handovers } from '../card-geometry.js';
+import * as base from '../board-lens.js?v=mx2h00am';
+import { cardKind, handovers } from '../card-geometry.js?v=mx2h00am';
 
 export const barClearance = base.barClearance;
 export const placeBar = base.placeBar;

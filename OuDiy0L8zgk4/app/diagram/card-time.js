@@ -9,7 +9,7 @@
 // 희망 사항이지 너무 빡세게 금제 넣지마. 그냥 동시에 진행할 수 있는 다른 일들은 위 아래로 표현해달라는 거였어"): a plain chain
 // stays one row however long, and work that can go on at the same time stands one above another in one column. No DOM
 // here: the tests run it in node.
-import { COL, CARD_W, MARGIN, LANE, cardKind, isMemo, isPerson, isGoal, handovers, chainStarts } from './card-geometry.js';
+import { COL, CARD_W, MARGIN, LANE, cardKind, isMemo, isPerson, isGoal, handovers, chainStarts } from './card-geometry.js?v=mx2h00am';
 
 const DAY = 864e5;
 // '2026-12-08' -> a day number (days since 1970)

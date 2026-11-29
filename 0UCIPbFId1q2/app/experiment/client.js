@@ -7,7 +7,7 @@
 //  - On the dashboard's replay (/?replay=P01&board=…, this Mac only): draws a past session one step at a time,
 //    as the replay page sends them.
 // It touches the app only through the bridge app.js passes to start(); the app runs the same without it.
-import { setClockOffset, clockOffset } from '../clock.js';
+import { setClockOffset, clockOffset } from '../clock.js?v=mx2h000w';
 
 const $ = s => document.querySelector(s);
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -216,7 +216,7 @@ async function replay(app, boardId) {
   const base = app.state.current;
   if (!boardId || base?.id !== boardId) { note.textContent = '이 보드를 열 수 없습니다'; note.classList.add('off'); return; }
   const blank = { version: base.plan?.version || 5, title: '', nodes: [], links: [], notes: [] };   // before the first drawing
-  let lastBoard = null;
+  let lastBoard = null, fitLater = 0;
   const boardKey = (plan, step) => JSON.stringify([plan.nodes?.length || 0, plan.links?.length || 0, JSON.stringify(plan).length, JSON.stringify(step.cardLayout || null).length, JSON.stringify(step.positions || {}).length, step.sheet || '']);
   const show = step => {
     const s = app.state;
@@ -227,8 +227,11 @@ async function replay(app, boardId) {
     s.viewKey = null; s.sheet = sheet; s.references = Array.isArray(step.references) ? step.references : [];
     if (step.day) { setClockOffset(Date.parse(`${step.day}T12:00:00+09:00`) - Date.now()); app.renderClockBadge(); }
     // (fitted again only when the board changed: a zoom or move the viewer made stays while the chat goes on; 2026-11-30)
-    const key = boardKey(plan, step);
-    app.renderMessages(); app.drawPlan({ refit: key !== lastBoard }); lastBoard = key;
+    const key = boardKey(plan, step), changed = key !== lastBoard;
+    app.renderMessages(); app.drawPlan({ refit: changed }); lastBoard = key;
+    // (a board that changed is shown whole, the big picture, once its cards have settled; the viewer zooms in from there:
+    // 2026-11-30, the user: "보드의 전체 큰 그림 보고 싶은데")
+    if (changed && app.state.cardBoard) { clearTimeout(fitLater); fitLater = setTimeout(() => document.getElementById('zoom-fit')?.click(), 450); }
     // the newest message in view: from its first line when it is taller than the chat
     const box = $('#messages'), last = box?.lastElementChild;
     if (last && last.offsetHeight > box.clientHeight) box.scrollTop = last.offsetTop - box.offsetTop; else if (box) box.scrollTop = box.scrollHeight;
@@ -248,9 +251,18 @@ async function replay(app, boardId) {
     const c = app.canvas, r = inside(app.viewport, e); if (!c || !r) return;
     e.preventDefault();
     const v = c.view;
-    if (e.ctrlKey || e.metaKey) { const k = Math.min(8, Math.max(0.05, v.k * Math.exp(-e.deltaY * 0.01))), px = e.clientX - r.left, py = e.clientY - r.top; c.set({ k, x: px - (px - v.x) * k / v.k, y: py - (py - v.y) * k / v.k }); }
+    if (e.ctrlKey || e.metaKey) { const k = Math.min(8, Math.max(0.03, v.k * Math.exp(-e.deltaY * 0.01))), px = e.clientX - r.left, py = e.clientY - r.top; c.set({ k, x: px - (px - v.x) * k / v.k, y: py - (py - v.y) * k / v.k }); }
     else c.set({ k: v.k, x: v.x - e.deltaX, y: v.y - e.deltaY });
   }, { passive: false });
+  // Safari sends a trackpad pinch as gesture events, not as ctrl + wheel (2026-11-30, the user: "트랙패드 안먹는데")
+  let pinch = null;
+  const zoomTo = (k, px, py) => { const c = app.canvas, v = c.view; k = Math.min(8, Math.max(0.03, k)); c.set({ k, x: px - (px - v.x) * k / v.k, y: py - (py - v.y) * k / v.k }); };
+  document.addEventListener('gesturestart', e => { e.preventDefault(); if (app.canvas && inside(app.viewport, e)) pinch = app.canvas.view.k; }, { passive: false });
+  document.addEventListener('gesturechange', e => {
+    e.preventDefault(); const r = app.viewport?.getBoundingClientRect(); if (pinch == null || !app.canvas || !r) return;
+    zoomTo(pinch * e.scale, (e.clientX ?? r.left + r.width / 2) - r.left, (e.clientY ?? r.top + r.height / 2) - r.top);
+  }, { passive: false });
+  document.addEventListener('gestureend', e => { e.preventDefault(); pinch = null; }, { passive: false });
   let drag = null;
   document.addEventListener('pointerdown', e => { if (inside(app.viewport, e) && app.canvas) drag = { x: e.clientX, y: e.clientY }; });
   document.addEventListener('pointermove', e => { if (!drag || !app.canvas) return; const v = app.canvas.view; app.canvas.set({ k: v.k, x: v.x + e.clientX - drag.x, y: v.y + e.clientY - drag.y }); drag = { x: e.clientX, y: e.clientY }; });
