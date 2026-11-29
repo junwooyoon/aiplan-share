@@ -1,0 +1,20 @@
+/* The demo frame (2026-11-27, for the day's demo, to be dropped later; public/demo/lift.js): black boxes round the
+   screen's edges, the whole app inside them. Nothing else reads these rules; off, they change nothing. */
+html.demo-lift #app { position: fixed; top: var(--demo-top, 0); right: var(--demo-right, 0); bottom: var(--demo-bottom, 24vh); left: var(--demo-left, 0); height: auto; width: auto; }
+.demo-lift-cover { display: none; position: fixed; background: #000; z-index: 2147483000; }
+html.demo-lift .demo-lift-cover { display: block; }
+.demo-lift-cover.top { left: 0; right: 0; top: 0; height: var(--demo-top, 0); }
+.demo-lift-cover.bottom { left: 0; right: 0; bottom: 0; height: var(--demo-bottom, 24vh); }
+.demo-lift-cover.left { top: 0; bottom: 0; left: 0; width: var(--demo-left, 0); }
+.demo-lift-cover.right { top: 0; bottom: 0; right: 0; width: var(--demo-right, 0); }
+/* each box's inner edge is its grip, a short bar shown on it; a box at 0 keeps a thin grip at the screen's edge */
+.demo-lift-cover .grip { position: absolute; touch-action: none; }
+.demo-lift-cover.top .grip { left: 0; right: 0; bottom: -6px; height: 12px; cursor: ns-resize; }
+.demo-lift-cover.bottom .grip { left: 0; right: 0; top: -6px; height: 12px; cursor: ns-resize; }
+.demo-lift-cover.left .grip { top: 0; bottom: 0; right: -6px; width: 12px; cursor: ew-resize; }
+.demo-lift-cover.right .grip { top: 0; bottom: 0; left: -6px; width: 12px; cursor: ew-resize; }
+.demo-lift-cover .grip::after { content: ""; position: absolute; border-radius: 2px; background: #3a3a3c; }
+.demo-lift-cover.top .grip::after, .demo-lift-cover.bottom .grip::after { left: 50%; top: 4px; width: 48px; height: 4px; margin-left: -24px; }
+.demo-lift-cover.left .grip::after, .demo-lift-cover.right .grip::after { top: 50%; left: 4px; width: 4px; height: 48px; margin-top: -24px; }
+.demo-lift-cover .off { position: absolute; left: 12px; top: 14px; padding: 6px 10px; border: 1px solid #3a3a3c; border-radius: 8px; background: #1c1c1e; color: #8e8e93; font: 500 13px/1 'Pretendard Variable', Pretendard, system-ui, sans-serif; cursor: pointer; }
+.demo-lift-cover .off:hover { color: #fff; }

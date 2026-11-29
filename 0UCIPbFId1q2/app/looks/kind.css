@@ -1,0 +1,197 @@
+/* Look "kind": the colour of the leading slot says the kind, at rest (night of 2026-11-27; ?look=kind or localStorage
+   aiplan.look, public/looks/look.js). As in Reminders and Calendar: a white card, and a small saturated mark in its
+   leading slot that already says what it is by its shape (a ring to tick, a calendar leaf, a page, a flag); the colour
+   says it once more, so the board is not black and white at rest (2026-11-27, the user: "전체적으로 너무 흑백이라 좀
+   느낌이 산뜻하지 않아"; the design audit A1-A3: the thesis table 4.1 colours had left the board).
+   One colour, one meaning: blue = a 할 일 (a light 1.5px ring you tick; filled in the full blue when done), teal = a 일정
+   (its leaf's pale weekday strip with the weekday in dark teal; grey once its day has passed), green = a made 결과물 (a
+   page to make is a grey outline), orange = the goal (its deep orange flag, and the only tinted card), yellow = a note,
+   red = late (a 할 일 past its day). Hollow is still to do, filled is done, for the ring and the page alike. The lens
+   adds no hue: a lit card differs by weight (a 3px ring and a halo against the 1.5px rest ring). Time otherwise speaks in words (D-2 at 650, 오늘) and in height: done work sinks (no shadow), the goal
+   rests lifted, a card in the hand lifts most.
+   Colours from Apple's 2025 system palette (research-hig.md 1.1): fills and marks of 2px or more in the default value,
+   words and lines under 2px in the increased-contrast value (about 4.55:1 on white). Shape, not colour, still tells the
+   kinds apart in grey (the paper figure printed in black and white).
+   Only colours, shadows and radii change here, and the ring's stroke inside its fixed 22px border-box: no size,
+   padding, card border width or type size on a card (the paper key's words alone are a step larger), so every card keeps
+   the box the layout agent placed (checked against the base, boxes within 2px; round 1 fixes: 0.00px). The paper figure is in colour too (2026-11-27,
+   the user: "논문에 들어가는게 흑백인게 이상해 ... 약간 특허 설명서 같았어"). */
+
+html[data-cb-look="kind"] {
+  /* words: label, secondary (6.3:1), tertiary for what is past or done (#636366: 6.0:1 on white, 5.4:1 on the board grey, 4.8:1 on a grey strip; one step darker than the shared token's #666C76, so a tinted tile never fails: 2026-11-27 round 1, every judge's R10) */
+  --cb-ink: #1D1D1F; --cb-ink-2: #5E6068; --cb-ink-3: #636366; --cb-glyph: #8E8E93;
+  /* the flow's arrows in graphite, not black (10.6:1) */
+  --cb-line: #3A3F47;
+  /* the board: Apple's grouped background (gray 6), no dot grid */
+  --cb-paper: #FFFFFF; --cb-bg: #F2F2F7; --cb-dot: transparent;
+  --cb-card-edge: rgba(0, 0, 0, .06); --cb-sep: #E5E5EA; --cb-fill: #F2F2F7;
+  /* the kinds' colours (the leading slots) */
+  --kind-task: #0088FF; --kind-task-ring: #2E93FF; --kind-date: #006A60; --kind-date-tint: #E0F2EF; --kind-page: #8E8E93; --kind-made: #5DB57D; --kind-goal: #C2410C;
+  --cb-cal: #FFFFFF; --cb-cal-head: var(--kind-date-tint);
+  --cb-doc: #FFFFFF; --cb-doc-edge: var(--kind-page); --cb-doc-fold: var(--kind-page); --cb-doc-made: var(--kind-made);
+  --cb-goal-fill: #FFF5EC; --cb-goal-edge: var(--cb-card-edge); --cb-goal-ink: var(--kind-goal);
+  /* a note: light yellow paper, a warm hairline, its glyph in the deep yellow */
+  --cb-sand: #FFF3C4; --cb-sand-edge: rgba(161, 106, 0, .22); --cb-sand-ink: #3B3322; --cb-sand-ink-2: #6B5F47; --kind-note-glyph: #A16A00;
+  /* red is late, and only late (white words on it 4.56:1) */
+  --cb-late: #E9152D; --cb-late-tint: #FDE8EA;
+  /* blue: what you press and what is picked; words on it and thin lines in the increased-contrast blue */
+  --cb-blue: #1E6EF4; --cb-blue-soft: #E5F1FF; --cb-sel: #0088FF;
+  --cb-assign: #737983; --cb-assign-w: 2.25px;
+  /* shape, concentric: a card 18 (its leaf 10 inside), a note 12, tags and pills capsules, a lens ring 21 (18 + 3) */
+  --cb-r-card: 18px; --cb-r-note: 12px; --cb-r-tag: 999px;
+  /* elevation: e0 done (sunk: no shadow, a hairline), e1 resting, e2 lifted (pointer, lens, the goal), e3 in the hand */
+  --cb-e1: 0 1px 2px rgba(0, 0, 0, .06), 0 3px 10px rgba(0, 0, 0, .05);
+  --cb-e2: 0 2px 4px rgba(0, 0, 0, .06), 0 12px 28px rgba(0, 0, 0, .10);
+  --cb-e3: 0 4px 8px rgba(0, 0, 0, .08), 0 18px 40px rgba(0, 0, 0, .16);
+  --cb-e-goal: 0 1px 2px rgba(0, 0, 0, .05), 0 10px 26px rgba(0, 0, 0, .08);
+  --cb-e-flat: none;
+  --cb-ring-sel: 0 0 0 calc(2.5px * var(--inv, 1)) var(--cb-sel), 0 0 0 calc(7px * var(--inv, 1)) rgba(0, 136, 255, .18);
+  --cb-ring-drop: 0 0 0 calc(4px * var(--inv, 1)) rgba(0, 136, 255, .32);
+  --cb-ring-mine: 0 0 0 calc(2px * var(--inv, 1)) rgba(0, 136, 255, .45);
+  /* the lens: one colour, the system blue, for both questions (the bar's words say which) */
+  --lens-now: #0088FF; --lens-watch: #0088FF;
+}
+
+/* ---- the board ---- */
+html[data-cb-look="kind"] #card-viewport { background-color: var(--cb-bg); background-image: none; }
+html[data-cb-look="kind"] .cb-band { border-radius: 24px; background: rgba(60, 60, 67, .05); }
+
+/* ---- lines: the flow 2.25px graphite (the person's line 2.5px grey with its dot, from the base) ---- */
+html[data-cb-look="kind"]:not([data-board-mode="print"]) .cb-links .flow path:not(.assign):not(.memo):not(.tie):not(.selected),
+html[data-cb-look="kind"]:not([data-board-mode="print"]) .cb-links .cb-stub path:not(.flag) { stroke-width: 2.25; }
+
+/* ---- the card: white, radius 18, resting at e1; done work sinks (e0: no shadow, a hairline); in the hand e3 ---- */
+html[data-cb-look="kind"]:not([data-board-mode="print"]) .cb-card.cb-cell.done:not(.selected):not(.is-new):not(.is-changed) { border-color: rgba(0, 0, 0, .08); }
+html[data-cb-look="kind"] .cb-card.cb-cell.dragging, html[data-cb-look="kind"] .cb-card.cb-note.dragging { box-shadow: var(--cb-e3); }
+html[data-cb-look="kind"] .cb-card.dragging { scale: 1.02; }
+html[data-cb-look="kind"] .cb-card.kind-person.dragging .cb-face { box-shadow: 0 0 0 1px var(--cb-card-edge), var(--cb-e3); }
+
+/* 할 일: the ring you tick, 1.5px in a lighter blue (3.1:1, still above the 3:1 a control needs), every open ring the
+   same; done, it fills in the full blue with a white check (Reminders). The ring is a 22px border-box, so the thinner
+   stroke keeps its box. (2026-11-27 round 1: a column of 2px saturated rings read as "a field of blue" with "no place to
+   rest" for 교수님 and 준협; the lens ring stays 3px with a halo, so a lit card differs by weight, not by a new hue) */
+html[data-cb-look="kind"] .cb-check { border: 1.5px solid var(--kind-task-ring); }
+html[data-cb-look="kind"] button.cb-check:hover { border-color: var(--kind-task); color: rgba(0, 136, 255, .45); }
+html[data-cb-look="kind"] .cb-check.on, html[data-cb-look="kind"] button.cb-check.on:hover { background: var(--kind-task); border-color: var(--kind-task); color: #fff; }
+
+/* 일정: a white calendar leaf with a hairline edge, its weekday strip a pale teal with the weekday in a bold dark teal
+   (5.6:1 on the strip), the date near-black on the white body (Calendar). The teal is darker and greener than the
+   task blue, so the two cool colours do not lump together (2026-11-27 round 1: the solid teal header was "a heavy
+   dark block" for 교수님, and the lab found blue and teal too close) */
+html[data-cb-look="kind"] .cb-cal { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .09); }
+html[data-cb-look="kind"] .cb-cal small { color: var(--kind-date); font-weight: 700; }
+/* (a 일정 marked done steps back: a grey strip) */
+html[data-cb-look="kind"] .cb-card.kind-milestone.done .cb-cal small { background: #E5E5EA; color: var(--cb-ink-2); }
+/* (a 일정 whose day has passed steps back quietly too: a grey strip and its date in the tertiary grey, the word under it
+   says the rest; never red, never a done mark. On the shared hook data-passed on the card, and on the past state the
+   renderer already writes, so it holds before and after the hook lands. 2026-11-27 round 1: on 12/16 the 12/15 leaf
+   stayed fully teal, "a passed event looks as live as an upcoming one" for 윤준우 and the lab) */
+html[data-cb-look="kind"] .cb-card[data-passed] .cb-cal small,
+html[data-cb-look="kind"] .cb-card.kind-milestone:has(.cb-sub > .cb-st.past) .cb-cal small { background: #E5E5EA; color: var(--cb-ink-2); }
+html[data-cb-look="kind"] .cb-card[data-passed] .cb-cal b,
+html[data-cb-look="kind"] .cb-card.kind-milestone:has(.cb-sub > .cb-st.past) .cb-cal b { color: var(--cb-ink-3); }
+/* (late: a 일정 the board ever calls late wears its strip in red; today none is, a passed 일정 being past, not late) */
+html[data-cb-look="kind"] .cb-card.kind-milestone:has(.cb-sub > .cb-st.late) .cb-cal small { background: var(--cb-late); color: #FFFFFF; }
+
+/* 결과물: a page outlined in the neutral grey while it is still to be made, filled a soft green (#5DB57D) with a white
+   fold once made: the page's shape says 결과물, the green says it is made (2026-11-27 round 1: the saturated green page
+   "looks like a Google Sheets icon" for 교수님, and a column of green outlines said nothing the shape had not) */
+html[data-cb-look="kind"] .cb-doc .pg, html[data-cb-look="kind"] .cb-doc .fold { stroke-width: 2; }
+
+/* 목표: the only tinted card, a faint peach with the cards' own hairline (no orange border), its flag a deep orange
+   (#C2410C, 5.2:1, still a dark mark in grey), resting lifted (no bar down its edge: the flag and the tint say it).
+   (2026-11-27 round 1: the orange-bordered peach card read as "a warning banner" for 준협 and 교수님, and its light
+   orange flag faded to a pale grey in the greyscale print) */
+html[data-cb-look="kind"] .cb-card.cb-cell.kind-goal { background: var(--cb-goal-fill); border-color: var(--cb-goal-edge); box-shadow: var(--cb-e-goal); }
+html[data-cb-look="kind"] .cb-card.cb-cell.kind-goal:hover { box-shadow: var(--cb-e-goal), var(--cb-e2); }
+html[data-cb-look="kind"] .cb-card.cb-cell.kind-goal.selected { border-color: var(--cb-sel); box-shadow: var(--cb-ring-sel), var(--cb-e-goal); }
+html[data-cb-look="kind"] .cb-card.cb-cell.kind-goal.is-new, html[data-cb-look="kind"] .cb-card.cb-cell.kind-goal.is-changed { border-color: var(--cb-new); box-shadow: var(--cb-ring-new), var(--cb-e-goal); }
+html[data-cb-look="kind"] .cb-card.cb-cell.kind-goal.drop-ok { box-shadow: var(--cb-ring-drop), var(--cb-e2); }
+html[data-cb-look="kind"] .cb-card.cb-cell.kind-goal.dragging { box-shadow: var(--cb-e3); }
+
+/* a note: yellow paper, its glyph in the deep yellow, no heavier than a card */
+html[data-cb-look="kind"] .cb-note-g { color: var(--kind-note-glyph); }
+
+/* a person: the face in a white ring, resting at e1 */
+html[data-cb-look="kind"] .cb-face { box-shadow: 0 0 0 1px var(--cb-card-edge), 0 1px 2px rgba(0, 0, 0, .06), 0 4px 12px rgba(0, 0, 0, .07); }
+
+/* a picked item's reach, in the same blue */
+html[data-cb-look="kind"] .cb-card.cb-cell.imp-down, html[data-cb-look="kind"] .cb-card.cb-cell.imp-mine { background: #F3F8FF; border-color: #A6CFFF; }
+html[data-cb-look="kind"] .cb-card.imp-down .cb-face { box-shadow: 0 0 0 2px #A6CFFF, var(--cb-e1); }
+
+/* ---- the lens: the lit card rises to e2 inside a 3px blue ring, concentric (18 + 3 = 21); the rest steps back ---- */
+html[data-cb-look="kind"] .cb-stage.lensing .cb-card.lens-dim { opacity: .45; filter: saturate(.3); }
+html[data-cb-look="kind"] .cb-stage.lensing .cb-card.cb-cell.lens-on, html[data-cb-look="kind"] .cb-stage.lensing .cb-card.lens-on > .cb-shape { outline-width: 3px; }
+html[data-cb-look="kind"]:not([data-board-mode="print"]) .cb-stage.lensing .cb-card.cb-cell.lens-on { box-shadow: var(--cb-e2); }
+html[data-cb-look="kind"] .cb-card .cb-lens-no, html[data-cb-look="kind"] .cb-lens-n { background: var(--cb-blue); }
+html[data-cb-look="kind"] .cb-lens-bar i { background: var(--cb-sel); }
+
+/* the arrow handles: the blue of what you press */
+html[data-cb-look="kind"] .cb-connect { background: var(--cb-sel); box-shadow: 0 0 0 1px rgba(0, 136, 255, .35), 0 1px 3px rgba(0, 0, 0, .2); }
+/* while the AI changes the board: the frame and its tab in the NEW pink alone (the base's gradient ran through a purple,
+   and this look has no purple) */
+html[data-cb-look="kind"] #card-viewport.locked::after { background: linear-gradient(115deg, #F0388A 0%, #FF8CC6 25%, #F0388A 50%, #FF8CC6 75%, #F0388A 100%); background-size: 300% 300%; }
+html[data-cb-look="kind"] #card-viewport.locked::before { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 0 70px 6px rgba(240, 56, 138, .14), inset 0 0 160px 20px rgba(240, 56, 138, .06); }
+html[data-cb-look="kind"] .cb-lock-tag { background: linear-gradient(115deg, #D12A72 0%, #B81E60 50%, #D12A72 100%); background-size: 300% 300%; }
+
+/* ---- glass, on the controls over the board only (never on a card): the zoom bar and the lens bar ---- */
+html[data-cb-look="kind"] body.card-board #zoom, html[data-cb-look="kind"] .cb-lens-bar {
+  background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 0 0 .5px rgba(0, 0, 0, .08), 0 8px 24px rgba(0, 0, 0, .12); }
+html[data-cb-look="kind"] body.card-board #zoom { border-radius: 999px; padding: 4px 6px; }
+html[data-cb-look="kind"] body.card-board #zoom button { border-radius: 999px; }
+html[data-cb-look="kind"] body.card-board #zoom button:hover { background: rgba(120, 120, 128, .14); }
+html[data-cb-look="kind"] .cb-lens-bar button { background: rgba(120, 120, 128, .12); }
+html[data-cb-look="kind"] .cb-lens-bar button:hover { background: rgba(120, 120, 128, .2); }
+
+/* ==== the paper figure, in colour: a white page with no grey plate, white cards with a light grey hairline edge and no
+   drop shadow; the leading slots in the screen's colours; faces in colour; no hatching, no double rule, no black flag;
+   the key the same marks as colour swatches in one line, without a rule over it, its words one step larger (16 -> 18px).
+   (2026-11-27 round 1: "the grey frame and soft drop shadows will print muddy, and the legend is small", 윤준우 R8) ==== */
+html[data-board-mode="print"][data-cb-look="kind"] {
+  --cb-ink: #1D1D1F; --cb-ink-2: #5E6068; --cb-ink-3: #636366; --cb-glyph: #8E8E93; --cb-line: #3A3F47;
+  --cb-assign: #737983; --cb-assign-w: 2.5px;
+  --cb-bg: #FFFFFF; --cb-dot: transparent; --cb-sep: #E5E5EA; --cb-fill: #F2F2F7;
+  --cb-cal: #FFFFFF; --cb-cal-head: var(--kind-date-tint);
+  --cb-doc: #FFFFFF; --cb-doc-edge: var(--kind-page); --cb-doc-fold: var(--kind-page); --cb-doc-made: var(--kind-made);
+  --cb-goal-fill: #FFF5EC; --cb-goal-edge: var(--kind-goal); --cb-goal-ink: var(--kind-goal);
+  --cb-hair: #D1D1D6; --cb-rule: #AEAEB2; --cb-chip: #F2F2F7;
+  --cb-edge: #C7C7CC; --cb-card-edge: #C7C7CC;
+  --cb-sand: #FFF3C4; --cb-sand-ink: #3B3322; --cb-sand-ink-2: #6B5F47; --cb-sand-edge: rgba(161, 106, 0, .30);
+  /* (no drop shadow on paper: a zero shadow, not none, as the face and note rules list it after a hairline) */
+  --cb-e1: 0 0 0 transparent; --cb-e2: var(--cb-e1); --cb-e-note: none; --cb-e-flat: none; --cb-e-goal: var(--cb-e1);
+}
+/* (the board's area inset from the page by 10px as before, so no card moves; the page itself is white) */
+html[data-board-mode="print"][data-cb-look="kind"] #card-viewport { box-sizing: border-box; padding: 10px; background: #FFFFFF; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-band { background: rgba(60, 60, 67, .06); }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-face img { filter: none; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-face, html[data-board-mode="print"][data-cb-look="kind"] .cb-card:hover .cb-face,
+html[data-board-mode="print"][data-cb-look="kind"] .cb-card.is-new .cb-face, html[data-board-mode="print"][data-cb-look="kind"] .cb-card.is-changed .cb-face { box-shadow: 0 0 0 .8px var(--cb-edge), var(--cb-e1); }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-check { border-color: var(--kind-task); box-shadow: none; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-check.on { border-color: var(--kind-task); background: var(--kind-task); }
+/* (the base's ink edge round the leaf stays as wide, so a 일정 keeps its paper size; in the light grey of the edges) */
+html[data-board-mode="print"][data-cb-look="kind"] .cb-cal { border-color: var(--cb-edge); box-shadow: none; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-tag { background: var(--cb-fill); box-shadow: none; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-st.late { box-shadow: none; padding: 0; }
+/* (on paper the goal keeps a 1px hairline in its deep orange, so it is still marked where the tint vanishes in grey) */
+html[data-board-mode="print"][data-cb-look="kind"] .cb-card.cb-cell.kind-goal { background: var(--cb-goal-fill); border-color: var(--cb-goal-edge); box-shadow: var(--cb-e1); }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-card.cb-note, html[data-board-mode="print"][data-cb-look="kind"] .cb-card.cb-note:hover { background: var(--cb-sand); box-shadow: inset 0 0 0 1px var(--cb-sand-edge), var(--cb-e1); }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-card .cb-lens-why { background: var(--cb-sand); box-shadow: inset 0 0 0 1px var(--cb-sand-edge); color: var(--cb-sand-ink); }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-stage.lensing .cb-card.lens-on > .cb-shape.cb-face { box-shadow: 0 0 0 .8px var(--cb-edge); }
+/* the key: the leading slots as colour swatches, in one line, with no rule over it */
+html[data-board-mode="print"][data-cb-look="kind"] .cb-legend:not(:empty) { box-shadow: none; color: var(--cb-ink); font-size: 18px; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key-g .k-edge { stroke: var(--cb-edge); stroke-width: 1.2; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key-g .k-text { stroke: var(--cb-ink-2); }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key[data-key="task"] .k-glyph { stroke: var(--kind-task); stroke-width: 1.8; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key-g .k-cal { fill: #FFFFFF; stroke: var(--kind-date); stroke-width: 1.1; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key-g .k-calhead { stroke: var(--kind-date-tint); stroke-width: 5.4; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key[data-key="page"] .k-glyph { stroke: var(--kind-page); stroke-width: 1.6; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key-g .k-docfill { fill: var(--kind-made); stroke: var(--kind-made); }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key-g .k-goal { fill: var(--cb-goal-fill); stroke: var(--cb-goal-edge); stroke-width: 1.2; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key-g .k-goal-rule, html[data-board-mode="print"][data-cb-look="kind"] .cb-key-g .k-hatch { display: none; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key-g .k-flag { fill: var(--kind-goal); stroke: var(--kind-goal); }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key-g .k-note { fill: var(--cb-sand); stroke: var(--cb-sand-edge); stroke-width: 1; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key[data-key="note"] .k-glyph { stroke: var(--kind-note-glyph); }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key-g .k-skin { fill: #AEAEB2; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key-g .k-ring { stroke: var(--cb-edge); stroke-width: 1.2; }
+html[data-board-mode="print"][data-cb-look="kind"] .cb-key-g .k-ink { fill: var(--cb-line); }

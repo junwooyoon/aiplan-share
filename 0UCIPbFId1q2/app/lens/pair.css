@@ -1,0 +1,67 @@
+/* Lens display variant "pair" (채팅과 짝; public/diagram/lens/pair.js, night of 2026-11-27): the same numbered badges on
+   the board and in the chat's answer for the order; now and watch ring their cards with no number. Loaded by app.js /
+   dev/cards.html after lens.css when ?lens-look=pair or localStorage aiplan.lensLook is "pair"
+   (html[data-lens-look="pair"]). One lens colour, the accent blue, neither the goal's orange nor the red of lateness;
+   the bar's words say which question was answered. */
+:root { --lp-blue: var(--lens-accent, var(--lens-color, #0088FF)); --lp-halo: rgba(0, 136, 255, .16); --lp-thin: color-mix(in srgb, var(--lp-blue) 55%, transparent); }
+/* On the kind look every 할 일's tick ring is the light blue (#0088FF, 2px, a small glyph): the lens takes the deeper
+   blue kind already gives the lens's badge (--cb-blue), and differs by weight, a 3px ring round the whole card with a
+   halo (2026-11-27 round 1: no new hue) */
+html[data-cb-look="kind"] { --lp-blue: var(--lens-accent, var(--cb-blue, #1E6EF4)); --lp-halo: rgba(30, 110, 244, .16); }
+/* the paper figure: a dark blue that stays a dark stroke in greyscale */
+html[data-board-mode="print"] { --lp-blue: #0B4FBF; --lp-halo: transparent; }
+
+/* ---- the board ---- */
+/* Which cards are lit, ringed or thinly outlined, and which lines and notes fade, is a style sheet pair.js writes keyed by
+   ids (lp-lens-style: a render of the board resets the cards' classes and a zoom redraws the lines); here only what does
+   not depend on which. No card is greyed (round 1: grey read as done) */
+html[data-lens-look="pair"] .cb-card { transition: box-shadow .15s, opacity .3s, border-color .15s, background-color .2s, scale .42s cubic-bezier(.2, .9, .3, 1.3), filter .32s ease; }
+html[data-lens-look="pair"] .cb-stage .cb-links path, html[data-lens-look="pair"] .cb-stage .cb-links circle, html[data-lens-look="pair"] .cb-stage .cb-links .cb-stub text { transition: opacity .32s ease; }
+/* (ring and badge keep their size on screen as the board zooms out to show the lit cards, down to 40%: the board sets
+   --inv = 1 / zoom, card-board.js) */
+.cb-stage.lp-lensing { --lp-s: min(var(--inv, 1), 2.5);
+  /* the badge on screen: 20px, 16px once the board is shown below 60% (round 1: ten badges shout) */
+  --lp-b: calc(20px - 4px * clamp(0, (var(--inv, 1) - 1.6) * 8, 1)); }
+.cb-stage.lp-lensing.lp-many { --lp-b: 16px; }
+/* the badge: the board-lens number (lens.css .cb-lens-no) on the shape's top left corner, outside the box (never over the
+   leading slot), the chat's badge's twin; it pops in the order of the path (pair.js, an animation on the badge) */
+.cb-stage.lp-lensing .cb-card .cb-lens-no.lp-no { width: calc(var(--lp-b) * var(--lp-s, 1)); height: calc(var(--lp-b) * var(--lp-s, 1)); left: calc(var(--lp-b) * -.62 * var(--lp-s, 1)); top: calc(var(--lp-b) * -.62 * var(--lp-s, 1));
+  font-size: calc(var(--lp-b) * .7 * var(--lp-s, 1)); font-weight: 700; background: var(--lp-blue); box-shadow: 0 0 0 calc(2px * var(--lp-s, 1)) var(--cb-paper); transition: transform .18s ease, box-shadow .18s ease; }
+/* the twin under the pointer in the chat: a wider halo round the ring, the badge a little larger */
+html[data-lens-look="pair"] .cb-stage.lp-lensing .cb-card.cb-cell.lens-on.lp-hot, html[data-lens-look="pair"] .cb-stage.lp-lensing .cb-card.lens-on.lp-hot > .cb-shape { box-shadow: 0 0 0 calc(9px * var(--lp-s, 1)) var(--lp-halo), var(--cb-e2); }
+html[data-lens-look="pair"] .cb-stage.lp-lensing .cb-card.lens-on.lp-hot .lp-no { transform: scale(1.18); }
+@keyframes lp-pop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+/* (the bar has no mark before its title: round 2 judges read the small square as a checkbox or a key) */
+
+/* ---- the chat ---- */
+/* the badge before the phrase that names the card: the board badge's twin (same blue, same white figure) */
+#messages .lp-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; margin: 0 6px 0 1px; box-sizing: border-box; vertical-align: 1px;
+  border-radius: 999px; background: var(--lp-blue); color: #fff; font: 700 12.5px/1 var(--cb-font, system-ui); font-variant-numeric: tabular-nums; text-indent: 0;
+  transition: box-shadow .15s ease, transform .15s ease; cursor: default; }
+#messages .lp-badge.lp-new, #messages .lp-dot.lp-new { animation: lp-pop .22s cubic-bezier(.2, .8, .3, 1.25) both; }
+#messages .lp-badge.lp-hot { box-shadow: 0 0 0 4px var(--lp-halo); transform: scale(1.12); }
+/* now/watch: the card's outline, small (a rounded square, not the 할 일 ring: round 2, it read as an unticked task on a
+   일정), with no number (they are not a rank); the same 11px box, so the row keeps its height */
+#messages .lp-dot { flex: none; display: inline-block; width: 11px; height: 11px; margin: 5px 9px 0 4px; box-sizing: border-box; border-radius: 3px; border: 2px solid var(--lp-blue); transition: box-shadow .15s ease; }
+#messages .lp-key-row.lp-hot .lp-dot { box-shadow: 0 0 0 3px var(--lp-halo); }
+/* (a numbered list whose items carry the board's numbers drops its own) */
+#messages ol.lp-ol { list-style: none; padding-left: .2em; }
+/* under the answer: a quiet panel, one line per card, its reason in the secondary grey */
+#messages .lp-key { margin: 10px 0 2px; padding: 9px 12px 10px; border-radius: 12px; background: #F4F6F9; font-size: 14px; line-height: 1.45; }
+#messages .lp-key-h { margin-bottom: 5px; color: #5A606B; font-size: 12.5px; font-weight: 600; }
+#messages .lp-key-row { display: flex; align-items: flex-start; gap: 2px; padding: 3px 4px; margin: 0 -4px; border-radius: 8px; transition: background-color .15s ease; }
+#messages .lp-key-row .lp-badge { margin-top: 1px; }
+#messages .lp-key-row.lp-hot { background: rgba(0, 136, 255, .07); }
+#messages .lp-key-text b { font-weight: 600; color: #1C1F26; }
+#messages .lp-key-why { display: block; color: #5A606B; font-size: 13.5px; }
+/* (the order: one line per step, then the fixed dates, then the work in between) */
+#messages .lp-key-row.step { padding-top: 2px; padding-bottom: 2px; }
+#messages .lp-key-band { margin: 7px 0 2px; color: #5A606B; font-size: 12.5px; font-weight: 600; }
+#messages .lp-key-h + .lp-key-band { margin-top: 0; }
+#messages .lp-key-side { padding: 2px 0 2px 4px; }
+#messages .lp-key-side .lp-side { border-radius: 6px; transition: background-color .15s ease; }
+#messages .lp-key-side .lp-side.lp-hot { background: rgba(0, 136, 255, .1); }
+
+@media (prefers-reduced-motion: reduce) {
+  #messages .lp-badge.lp-new, #messages .lp-dot.lp-new { animation: none !important; }
+}

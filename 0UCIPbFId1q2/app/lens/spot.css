@@ -1,0 +1,98 @@
+/* Lens display variant "spot" (public/diagram/lens/spot.js, 2026-11-27 night): the answer comes forward. Over lens.css,
+   only under html[data-lens-look="spot"].
+   - The cards that answer rise: the hover shadow (e2) and one 3px ring in the lens blue, 3px off the card so it follows
+     the card's corners, one card after another along the order (200ms each, 90ms apart: --lens-i, spot.js).
+   - The rest stays as it is: cards keep their ink and colour (grey means done), only the arrows and notes step back.
+   - watch: a reason is plain words on a white capsule under its card (not the sand of the board's notes).
+   - flow: the numbers 1 … n pop in after their card's ring; the arrows between lit cards thicken to 3px as they rise.
+   - When the lens goes, all of it settles back together in 200ms (.spot-leaving, then the classes go). */
+html[data-lens-look="spot"] { --spot: var(--lens-accent, var(--lens-color, #0088FF)); --spot-clear: rgba(0, 136, 255, 0); --spot-step: 90ms; }
+/* the ring, the halo and the badge keep their size on the screen as the camera zooms out to show the answer (the board
+   sets --inv = 1 / zoom, card-board.js; up to 2x, so at 50% they are still 3px and 20px): round 1, 2026-11-27 night, the
+   order's 10px dots at 50% did not register (준협, 윤준우, 연구실, 교수님) */
+html[data-lens-look="spot"] .cb-stage.lensing { --spot-s: min(var(--inv, 1), 2); }
+
+/* every card settles back in 200ms (a card leaving the board keeps its own transition) */
+html[data-lens-look="spot"] .cb-card:not(.leaving) { transition: box-shadow .2s ease-out, filter .2s ease-out, outline-color .2s ease-out, outline-offset .2s ease-out, opacity .3s, border-color .15s, background-color .2s, scale .42s cubic-bezier(.2, .9, .3, 1.3); }
+html[data-lens-look="spot"] .cb-card > .cb-shape { transition: box-shadow .2s ease-out, outline-color .2s ease-out, outline-offset .2s ease-out; }
+
+/* the rest: the cards keep their ink and colour, faces their colour, the goal its orange flag (round 1, 2026-11-27
+   night: greyed card text, faces and a brown goal flag read as 'done', grey's one meaning on the board; 준협, 교수님,
+   윤준우); only the arrows and the notes step back (over the look's own lens rules: :not(.cb-note) outweighs them) */
+html[data-lens-look="spot"] .cb-stage.lensing .cb-card.lens-dim:not(.cb-note) { opacity: 1; filter: none; }
+html[data-lens-look="spot"] .cb-stage.lensing .cb-card.cb-note.lens-dim { opacity: .4; filter: none; }
+html[data-lens-look="spot"] .cb-stage.lensing .cb-links path, html[data-lens-look="spot"] .cb-stage.lensing .cb-links .cb-assign-end { opacity: .3; transition: opacity .2s ease-out, stroke-width .2s ease-out; }
+html[data-lens-look="spot"] .cb-stage.lensing .cb-links .cb-stub text { opacity: .3; }
+/* (the lines that come forward with the lit cards are rules on their ids, written by spot.js into
+   <style id="spot-lens-lines">: the board draws its lines anew while the camera glides, and classes on them were lost) */
+html[data-lens-look="spot"] .cb-stage.lensing .cb-links path.lens-line, html[data-lens-look="spot"] .cb-stage.lensing .cb-links path.lens-in { opacity: 1; }
+/* (a lit card's own memo comes forward with it at full strength: spot's reasons are capsules, not sand notes, so the
+   memo needs no stepping back, lens.css) */
+html[data-lens-look="spot"] .cb-stage.lensing .cb-card.cb-note:not(.lens-dim) { --cb-sand: inherit; --cb-sand-ink: inherit; --cb-sand-ink-2: inherit; }
+
+/* the answer, the same on all three questions: e2, a 3px ring and a soft halo in the lens blue, in turn; on the order
+   the numbered cards are ringed too (round 1: numbers alone left the order barely there). By weight, not by a new hue,
+   it stays apart from a look's 2px task ring (look=kind's blue rings): 3px on screen, a halo, a filled badge */
+html[data-lens-look="spot"] .cb-stage.lensing .cb-card.cb-cell.lens-on { box-shadow: var(--cb-e2), 0 0 calc(18px * var(--spot-s, 1)) calc(4px * var(--spot-s, 1)) color-mix(in srgb, var(--spot) 26%, transparent); }
+html[data-lens-look="spot"] .cb-stage.lensing .cb-card.cb-cell.lens-on, html[data-lens-look="spot"] .cb-stage.lensing .cb-card.lens-on > .cb-shape {
+  outline: calc(3px * var(--spot-s, 1)) solid var(--spot); outline-offset: calc(3px * var(--spot-s, 1)); }
+html[data-lens-look="spot"] .cb-stage.lensing .cb-card.cb-cell.lens-on { animation: spot-rise .2s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--spot-wait, 0ms) + var(--lens-i, 0) * var(--spot-step)); }
+html[data-lens-look="spot"] .cb-stage.lensing .cb-card.lens-on > .cb-shape { animation: spot-ring .2s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--spot-wait, 0ms) + var(--lens-i, 0) * var(--spot-step)); }
+/* the order's in-between work (between: true, spot.js): a thin outline in the lens blue, no halo, no number */
+html[data-lens-look="spot"] .cb-stage.lensing .cb-card.cb-cell.lens-on.spot-between { box-shadow: var(--cb-e1); outline-width: calc(1.5px * var(--spot-s, 1)); }
+/* watch: the work a reason speaks of ("앞의 두 가지", spot.js before) gets the same thin outline */
+html[data-lens-look="spot"] .cb-stage.lensing:not(.spot-leaving) .cb-card.cb-cell.spot-near { outline: calc(1.5px * var(--spot-s, 1)) solid var(--spot); outline-offset: calc(3px * var(--spot-s, 1)); animation: spot-ring .2s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--spot-step) * 3 + 120ms); }
+@keyframes spot-rise { from { outline-color: var(--spot-clear); outline-offset: calc(10px * var(--spot-s, 1)); box-shadow: var(--cb-e1); } }
+@keyframes spot-ring { from { outline-color: var(--spot-clear); outline-offset: calc(10px * var(--spot-s, 1)); } }
+
+/* flow: the number, a filled lens-blue badge with a bold white figure, 20px on screen, on the shape's top left corner
+   outside the leading slot; it pops in as its card rises (the arrows between lit cards thicken to 3px in the same turn:
+   spot.js lineRules) */
+html[data-lens-look="spot"] .cb-stage.lensing .cb-card .cb-lens-no { width: calc(20px * var(--spot-s, 1)); height: calc(20px * var(--spot-s, 1)); left: calc(-12px * var(--spot-s, 1)); top: calc(-12px * var(--spot-s, 1)); background: var(--spot); color: #fff; font: 700 calc(13px * var(--spot-s, 1))/1 var(--cb-font); font-variant-numeric: tabular-nums; box-shadow: 0 0 0 calc(2px * var(--spot-s, 1)) var(--cb-paper, #fff); }
+html[data-lens-look="spot"] .cb-stage.lensing.lens-flow .cb-card .cb-lens-no { animation: spot-pop .2s cubic-bezier(.2, .8, .3, 1.25) both; animation-delay: calc(var(--spot-wait, 0ms) + var(--lens-i, 0) * var(--spot-step) + 90ms); }
+@keyframes spot-pop { from { transform: scale(.5); opacity: 0; } }
+
+/* watch: the reason, plain words on a white capsule under its card (placed by spot.js) */
+/* (12px on the screen at any zoom down to 50%, like the badge: round 1, the capsules were 8px at 60%) */
+html[data-lens-look="spot"] .cb-card .cb-lens-why.spot { display: block; width: max-content; max-width: calc(240px * var(--spot-s, 1)); box-sizing: border-box; padding: calc(5px * var(--spot-s, 1)) calc(11px * var(--spot-s, 1)) calc(6px * var(--spot-s, 1)); border-radius: calc(14px * var(--spot-s, 1)); background: #fff; color: var(--cb-ink-2); box-shadow: 0 0 0 1px rgba(28, 31, 38, .1), 0 2px 8px rgba(28, 31, 38, .08); font: 500 calc(12px * var(--spot-s, 1))/calc(17px * var(--spot-s, 1)) var(--cb-font); letter-spacing: -0.01em; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; pointer-events: none;
+  animation: spot-why .2s ease-out both; animation-delay: calc(var(--spot-wait, 0ms) + var(--lens-i, 0) * var(--spot-step) + 120ms); }
+html[data-lens-look="spot"] .cb-card .cb-lens-why.spot.late { color: var(--cb-late); font-weight: 600; }
+html[data-lens-look="spot"] .cb-card .cb-lens-why.spot.kept { animation: none; }
+@keyframes spot-why { from { opacity: 0; translate: 0 -4px; } }
+
+/* the bar comes in with the answer and goes with it */
+html[data-lens-look="spot"] .cb-lens-bar { animation: spot-bar .2s ease-out both; transition: opacity .2s ease-out; }
+html[data-lens-look="spot"] .cb-lens-bar.spot-out { opacity: 0; }
+@keyframes spot-bar { from { opacity: 0; translate: 0 -6px; } }
+
+/* the lens goes: everything back together in 200ms */
+html[data-lens-look="spot"] .cb-stage.lensing.spot-leaving .cb-card.cb-note.lens-dim { opacity: 1; }
+html[data-lens-look="spot"] .cb-stage.lensing.spot-leaving .cb-card.cb-cell.lens-on { box-shadow: var(--cb-e1); }
+html[data-lens-look="spot"] .cb-stage.lensing.spot-leaving .cb-card.cb-cell.lens-on, html[data-lens-look="spot"] .cb-stage.lensing.spot-leaving .cb-card.lens-on > .cb-shape { outline-color: var(--spot-clear); outline-offset: 8px; animation: none; transition-delay: 0s; }
+html[data-lens-look="spot"] .cb-stage.lensing.spot-leaving .cb-links path, html[data-lens-look="spot"] .cb-stage.lensing.spot-leaving .cb-links .cb-assign-end, html[data-lens-look="spot"] .cb-stage.lensing.spot-leaving .cb-links .cb-stub text { opacity: 1; transition-delay: 0s; }
+html[data-lens-look="spot"] .cb-stage.lensing.spot-leaving .cb-lens-why.spot, html[data-lens-look="spot"] .cb-stage.lensing.spot-leaving .cb-lens-no { opacity: 0; transition: opacity .2s ease-out; animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-lens-look="spot"] .cb-stage.lensing .cb-card.lens-on, html[data-lens-look="spot"] .cb-stage.lensing .cb-card.lens-on > .cb-shape,
+  html[data-lens-look="spot"] .cb-card .cb-lens-no, html[data-lens-look="spot"] .cb-card .cb-lens-why.spot, html[data-lens-look="spot"] .cb-lens-bar,
+  html[data-lens-look="spot"] .cb-stage.lensing .cb-card.spot-near { animation: none !important; }
+  html[data-lens-look="spot"] .cb-links path { transition-delay: 0s !important; }
+}
+/* the paper figure: no halo or lift (the print preset has no shadows), and a deeper blue of the same family so the ring
+   and the badge's white figure hold in a greyscale print (#0A66D1, 5.5:1 on white; #0088FF was 3.5:1) */
+html[data-board-mode="print"][data-lens-look="spot"] { --spot: #0A66D1; }
+html[data-board-mode="print"][data-lens-look="spot"] .cb-stage.lensing .cb-card.cb-cell.lens-on { box-shadow: var(--cb-e1); }
+/* the paper figure: the capsule keeps a printed edge instead of a shadow */
+html[data-board-mode="print"][data-lens-look="spot"] .cb-card .cb-lens-why.spot { box-shadow: inset 0 0 0 1px #C7C7CC; color: #000; }
+
+/* the chat's half (spot.js decorateChat): under the answer, a quiet card saying what the board shows, each lit card by
+   name with the board's own mark (the ring, the order's number) and its reason in a line */
+html[data-lens-look="spot"] #messages .spot-key { margin: 10px 0 2px; padding: 9px 12px 10px; border-radius: 12px; background: #F4F6F9; font-size: 14px; line-height: 1.45; }
+html[data-lens-look="spot"] #messages .spot-key-h { margin-bottom: 5px; color: var(--cb-ink-2, #5A606B); font-size: 12.5px; font-weight: 600; }
+html[data-lens-look="spot"] #messages .spot-key-row { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; }
+html[data-lens-look="spot"] #messages .spot-key-ring { flex: none; width: 15px; height: 11px; margin-top: 4px; box-sizing: border-box; border-radius: 3px; border: 2.5px solid var(--spot); }
+html[data-lens-look="spot"] #messages .spot-key-no { flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: var(--spot); color: #fff; font: 700 11.5px/1 var(--cb-font, system-ui); font-style: normal; font-variant-numeric: tabular-nums; }
+html[data-lens-look="spot"] #messages .spot-key-text b { font-weight: 600; color: var(--cb-ink, #1C1F26); }
+html[data-lens-look="spot"] #messages .spot-key-why { display: block; color: var(--cb-ink-2, #5A606B); font-size: 13.5px; }
+html[data-lens-look="spot"] #messages .spot-key-band { margin: 7px 0 1px; color: var(--cb-ink-2, #5A606B); font-size: 12.5px; font-weight: 600; }
+html[data-lens-look="spot"] #messages .spot-key-side { color: var(--cb-ink, #1C1F26); font-size: 13.5px; }
