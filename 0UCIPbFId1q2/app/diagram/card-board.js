@@ -286,6 +286,46 @@ function noteHtml(n, change) {
   const glyph = !g ? '' : n.data?.asked ? `<button type="button" class="cb-note-g cb-ask" data-ask="${esc(n.id)}" title="채팅에서 이어 이야기하기" aria-label="${g === 'ask' ? '질문' : '챙길 것'}: 채팅에서 이어 이야기하기">${GLYPH[g]}</button>` : `<span class="cb-note-g" role="img" aria-label="${g === 'ask' ? '질문' : '챙길 것'}">${GLYPH[g]}</span>`;
   return `${glyph}<div class="cb-note-text"><div class="cb-title">${esc(n.name)}</div></div>${pill}`;
 }
+// A day the user types on a card (the board's date box, 2026-11-30): "12/8", "12/8~12/12", "12.8", "12월 8일",
+// "2027-01-08" -> { start[, end] }; empty -> null (the date taken off); undefined when it does not read as a day. A day
+// without its year is the first such day from two months before the board's day on (on 12/2, "1/8" is next January and
+// "11/30" two days ago); a range's end, the first on or after its start.
+const two = v => String(v).padStart(2, '0');
+const realDay = v => { const t = Date.parse(`${v}T00:00:00Z`); return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === v; };
+const daysFrom = (iso, k) => new Date(Date.parse(`${iso}T00:00:00Z`) + k * 864e5).toISOString().slice(0, 10);
+export function readDay(words, today = null) {
+  // (the board's own forms read too: "~12/8", "12/8 화", "12/8(화)")
+  const s = String(words ?? '').replace(/\s+/g, '').replace(/^~/, '').replace(/\(?[일월화수목금토]\)?(?=~|$)/g, '').replace(/[–—-](?=\d{1,2}[./월])/g, '~');
+  if (!s) return null;
+  const base = /^\d{4}-\d{2}-\d{2}$/.test(today || '') ? today : new Date().toISOString().slice(0, 10);
+  const parts = s.split('~');
+  if (parts.length > 2 || !parts[0]) return undefined;
+  const one = (w, after) => {
+    let x = /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})\.?$/.exec(w);
+    if (x) { const v = `${x[1]}-${two(x[2])}-${two(x[3])}`; return realDay(v) ? v : undefined; }
+    x = /^(\d{1,2})[./](\d{1,2})\.?$/.exec(w) || /^(\d{1,2})월(\d{1,2})일?$/.exec(w);
+    if (!x) return undefined;
+    const from = after || daysFrom(base, -60), y0 = Number(from.slice(0, 4));
+    for (let y = y0; y <= y0 + 4; y++) { const v = `${y}-${two(x[1])}-${two(x[2])}`; if (realDay(v) && v >= from) return v; }
+    return undefined;
+  };
+  const start = one(parts[0]);
+  if (!start) return undefined;
+  if (parts.length === 1 || !parts[1]) return { start };
+  const end = one(parts[1], start);
+  // (a yearless end half a year past its start is a range typed backwards, "12/12~12/8", not a year-long one)
+  if (end && !/^\d{4}/.test(parts[1]) && end > daysFrom(start, 183)) return undefined;
+  if (end && end < start) return undefined;
+  return !end ? undefined : end === start ? { start } : { start, end };
+}
+// a card's date in the words the box shows: "12/8", "12/8~12/12", with its year when the board's day would read it otherwise
+export function dayWords(d, today = null) {
+  const a = d?.start || d?.end; if (!/^\d{4}-\d{2}-\d{2}$/.test(a || '')) return '';
+  const b = d.end && d.end !== a && /^\d{4}-\d{2}-\d{2}$/.test(d.end) ? d.end : null;
+  const md = v => `${Number(v.slice(5, 7))}/${Number(v.slice(8, 10))}`;
+  const short = b ? `${md(a)}~${md(b)}` : md(a), back = readDay(short, today);
+  return back && back.start === a && (back.end || null) === b ? short : b ? `${a}~${b}` : a;
+}
 // (exported for the tests as cardMarkup: an item's markup, no DOM needed)
 export function cardHtml(n, { portrait, change, tickable: canTick, gaps, today, plan, owners = [], role = '' } = {}) {
   const kind = cardKind(n);
@@ -783,7 +823,7 @@ export function placeRoutes({ plan, links, flowIds, host = new Map(), box, boxes
 }
 
 // stage: the element the board's pan and zoom move. scale(): the board's zoom (to turn pointer moves into board units).
-export function createCardBoard(stage, { scale = () => 1, onMove, onPick, onTick, onConfirm, onRelink, onPickLink, onPortrait, onConnect, onRename, onMarquee, onAsk } = {}) {
+export function createCardBoard(stage, { scale = () => 1, onMove, onPick, onTick, onConfirm, onRelink, onPickLink, onPortrait, onConnect, onRename, onDate, onMarquee, onAsk } = {}) {
   stage.classList.add('cb-stage');
   // arrowheads in the line's own colour token (the ink, or the pick's blue), so the paper figure keeps them crisp
   // (cb-arrow-ink: the paper figure's head, a step bigger for its heavier flow lines; styles.css puts it on the flow)
@@ -805,7 +845,7 @@ export function createCardBoard(stage, { scale = () => 1, onMove, onPick, onTick
   let shown = new Map(), plan = null, links = [], view = [], flowIds = new Set(), host = new Map(), memosOf = new Map(), pinned = {}, anim = null, bounds = { w: 0, h: 0 };
   let agentAt = new Map(), picked = new Set(), pickedLinks = new Set(), impact = null, nodesById = new Map(), settleAt = 0;
   // far: the person lines left out for the person's name chip on the work (farLines), decided when the board is drawn
-  let hover = null, relink = null, locked = false, editing = null, zoomFrame = 0, far = new Set();
+  let hover = null, relink = null, locked = false, editing = null, zoomFrame = 0, far = new Set(), boardToday = null;
   // the stacks of parallel work the time pass made (card-time.js arrangeTime): their arrows come in on one stem; the
   // smaller work it stood under the bigger work it is part of (ties: partTie); the people joined only to the goal
   // (goalPeople); the links a lens shows besides the flow (lensLines: a lit 일정's inputs from other 일정)
@@ -1125,6 +1165,7 @@ export function createCardBoard(stage, { scale = () => 1, onMove, onPick, onTick
     // agent for where the conversation is (data.ask on a question memo; 2026-11-26, the user: rule-made questions about
     // details missed the context); shown as small tags, pressed they go to the chat
     plan = next?.nodes?.some(n => n.data?.ask) ? { ...next, nodes: next.nodes.map(n => (n.data?.ask && isMemo(n) ? { ...n, data: { ...n.data, asked: 'ask' } } : n)) } : next; pinned = { ...positions };
+    boardToday = today || boardToday;
     stage.style.setProperty('--inv', String(Math.max(1, 1 / (scale() || 1))));
     const nodes = plan?.nodes || [];
     nodesById = new Map(nodes.map(n => [n.id, n]));
@@ -1495,6 +1536,9 @@ export function createCardBoard(stage, { scale = () => 1, onMove, onPick, onTick
     if (locked) return;
     const el = e.target.closest('.cb-card'); if (!el || e.target.closest('button')) return;
     const n = nodesById.get(el.dataset.id); if (!n || e.target.closest('[data-ask]')) return;
+    // (on its date line, or a 일정's calendar leaf: its date, 2026-11-30)
+    // (a 할 일 with no second line at all: anywhere but its title)
+    if (datable(n) && (e.target.closest('.cb-sub, .cb-lead.date') || (!el.querySelector('.cb-sub') && !e.target.closest('.cb-title')))) { e.stopPropagation(); return editDate(el, n); }
     // (a person's name alone, not their part under it: .cb-pn when the name carries one)
     const text = isPerson(n) ? el.querySelector('.cb-pn') || el.querySelector('.cb-pname') : el.querySelector('.cb-title'); if (!text) return;
     e.stopPropagation();
@@ -1513,6 +1557,41 @@ export function createCardBoard(stage, { scale = () => 1, onMove, onPick, onTick
     const blur = () => finish(true);
     text.addEventListener('keydown', key); text.addEventListener('blur', blur);
   });
+
+  // ---------- a card's date, put in by the user (2026-11-30, the user: "사용자가 날짜도 직접 입력하는 시나리오로 가자") ----------
+  // A double click on a card's date line (a 일정's calendar leaf too) opens a small box in that line: "12/8", "12/8~12/12",
+  // "2027-01-08" or "1월 8일"; Enter keeps, Escape leaves it as it was, an empty box takes the date off. A day without its
+  // year is read from the board's day (readDay). Not a done 할 일 (its line says when it was done), never a person, the goal
+  // or a memo.
+  const datable = n => ['task', 'milestone', 'deliverable'].includes(cardKind(n)) && !(cardKind(n) === 'task' && isDone(n));
+  function editDate(el, n) {
+    const text = el.querySelector('.cb-text'); if (!text) return;
+    const line = el.querySelector('.cb-sub'), had = !!line, box = line || Object.assign(document.createElement('div'), { className: 'cb-sub' });
+    const before = had ? [...box.childNodes] : [];
+    if (!had) text.append(box);
+    editing = { id: n.id, date: true };
+    el.classList.add('editing');
+    const input = Object.assign(document.createElement('input'), { type: 'text', className: 'cb-date-in', value: dayWords(n.date, boardToday), placeholder: '12/8 또는 12/8~12/12', spellcheck: false, autocomplete: 'off' });
+    input.setAttribute('aria-label', `${n.name} 날짜 (비우면 지움)`);
+    box.replaceChildren(input); input.focus(); input.select();
+    const same = date => JSON.stringify(date) === JSON.stringify(readDay(dayWords(n.date, boardToday), boardToday));
+    const finish = keep => {
+      if (!editing || editing.id !== n.id) return true;
+      const date = keep ? readDay(input.value, boardToday) : undefined;
+      if (keep && date === undefined) { input.classList.add('bad'); input.title = '예: 12/8, 12/8~12/12, 2027-01-08 · 비우면 날짜를 지웁니다'; return false; }
+      editing = null; el.classList.remove('editing');
+      input.removeEventListener('keydown', key); input.removeEventListener('blur', blur);
+      if (had) box.replaceChildren(...before); else box.remove();
+      if (keep && !same(date)) onDate?.(n.id, date);
+      return true;
+    };
+    const key = ev => { ev.stopPropagation(); if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); finish(true); } else if (ev.key === 'Escape') { ev.preventDefault(); finish(false); } };
+    // (leaving a box that does not read as a day leaves the date as it was)
+    const blur = () => { if (!finish(true)) finish(false); };
+    input.addEventListener('keydown', key); input.addEventListener('blur', blur);
+    // (a press in the box is the box's: never a drag, a pick or the board's pan)
+    for (const type of ['pointerdown', 'mousedown', 'click', 'dblclick']) input.addEventListener(type, ev => ev.stopPropagation());
+  }
 
   // ---------- picking many at once: Shift and drag on the empty board draws a box; the cards it touches are added ----------
   const viewport = stage.parentElement;

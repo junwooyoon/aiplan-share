@@ -32,11 +32,18 @@ export const goalArrow = (l, nodes) => (isGoal(nodes.get(l.from)) || isGoal(node
 // as if no work lay between (2026-11-25, 상현; docs/계획_문법.md R1). The link stays in the plan; an arrow the user drew
 // by hand is kept.
 const drawnByHand = l => l.data?.byUser || /^u\d+$/.test(l.id);
-export const scheduleChain = (l, nodes) => cardKind(nodes.get(l.from)) === 'milestone' && cardKind(nodes.get(l.to)) === 'milestone' && !drawnByHand(l);
-// links never drawn: between two 일정. The goal takes its arrows since 2026-11-27 evening (the user: "최종목표는 화살표로
-// 연결시켜야 함"): the work and the 일정 before it lead into it like into any card (goalArrow is kept for what still
-// treats the goal apart)
-export const undrawn = (l, nodes) => scheduleChain(l, nodes);
+const dateLink = (l, nodes) => cardKind(nodes.get(l.from)) === 'milestone' && cardKind(nodes.get(l.to)) === 'milestone';
+export const scheduleChain = (l, nodes) => dateLink(l, nodes) && !drawnByHand(l);
+// an arrow between two 일정 is drawn always, as one drawn by hand is, and never counts as the other way that hides an arrow
+// (2026-11-30, with the rule off: '논문 쓰기 → 3/19' would have vanished behind '논문 쓰기 → 3/12 → 3/19')
+const alwaysDrawn = (l, nodes) => drawnByHand(l) || dateLink(l, nodes);
+// links never drawn: none since 2026-11-30 (the minutes of the 11/30 experiment design: "일정끼리 화살표 규칙 끄기"; the 11/27
+// meeting saw an arrow between two 일정 vanish). An arrow the plan keeps between two 일정 is drawn like any other, and the
+// plan agent links two 일정 only when the first must happen before the second can (CARD_GRAMMAR). scheduleChain still
+// names such a link for the checks that read dates. The goal takes its arrows since 2026-11-27 evening (the user:
+// "최종목표는 화살표로 연결시켜야 함"): the work and the 일정 before it lead into it like into any card (goalArrow is kept for
+// what still treats the goal apart)
+export const undrawn = () => false;
 // Work handed to a person who does the next work with it (할 일 → 인물 → 할 일, docs/계획_문법.md §4) is drawn as an arrow
 // from the work before to the work the person does, the person over or under that work on their own thin line, never a
 // step of the flow (2026-11-26 evening, the judges: on the patent board the arrow from 발표 자료 준비 ended with its head on
@@ -88,7 +95,7 @@ export function reducedLinks(plan) {
   // an arrow drawn by hand never hides another: the other ways are counted without them (2026-11-25, the user drew 나 →
   // Garden of Papers and 나 → Library of Papers vanished)
   const out = new Map();
-  for (const l of links) { if (l.data?.byUser || /^u\d+$/.test(l.id)) continue; if (!out.has(l.from)) out.set(l.from, []); out.get(l.from).push(l.to); }
+  for (const l of links) { if (alwaysDrawn(l, nodes)) continue; if (!out.has(l.from)) out.set(l.from, []); out.get(l.from).push(l.to); }
   // is `to` reachable from `from` without the direct link?
   const reachable = (from, to) => {
     const seen = new Set([from]), stack = (out.get(from) || []).filter(t => t !== to);
@@ -142,8 +149,10 @@ export function flowLinkIds(plan, hide = null) {
   const shown = new Set(reducedLinks(plan));
   // an arrow the user drew or moved by hand is always drawn, even where another way already joins the two
   // (an arrow drawn on the board before the mark was kept has an id u1, u2…)
-  const byUser = l => l.data?.byUser || /^u\d+$/.test(l.id);
-  for (const l of links) if (byUser(l)) shown.add(l.id);
+  // (only an arrow drawn by hand is added back; an arrow between two 일정 is kept from the agent's hide list but, if another
+  // way already joins its two ends, reduced like any other: 2026-11-30 review)
+  const byUser = l => alwaysDrawn(l, nodes);
+  for (const l of links) if (drawnByHand(l)) shown.add(l.id);
   for (const id of Array.isArray(hide) ? hide : []) {
     const l = links.find(x => x.id === id); if (!l || !shown.has(id) || byUser(l)) continue;
     // (a person's line to their work is never hidden as clutter: whoever is in the work is joined to it (2026-11-15, the

@@ -182,6 +182,12 @@ const cardBoard = createCardBoard(cardStage, {
     try { const rec = await api(`/plans/${state.current.id}/node`, 'PUT', { nodeId, name }); if (state.current?.id === rec.id) { state.current = rec; drawPlan(); renderMessages(); } }
     catch (e) { alert(e.message || '이름을 바꾸지 못했습니다.'); drawPlan(); }
   },
+  // a card's date put in by the user on the board (2026-11-30); the server keeps it and tells the agents in the chat
+  onDate: async (nodeId, date) => {
+    if (!state.current || state.viewKey) return;
+    try { const rec = await api(`/plans/${state.current.id}/node`, 'PUT', { nodeId, date }); if (state.current?.id === rec.id) { state.current = rec; drawPlan(); renderMessages(); } }
+    catch (e) { alert(e.message || '날짜를 바꾸지 못했습니다.'); drawPlan(); }
+  },
   onTick: id => toggleDone(id),
   onConfirm: id => confirmChange([id]),
   // a line's end dropped on another card: the link starts or ends there (the server tells it in the chat)
@@ -205,8 +211,10 @@ const cardBoard = createCardBoard(cardStage, {
 });
 // Delete (or Backspace) removes the picked cards and lines from the plan (2026-11-25, the user); never while typing
 document.addEventListener('keydown', async e => {
-  if (!state.cardBoard || !state.current || state.viewKey || cardBoard.locked || cardBoard.editing || (e.key !== 'Delete' && e.key !== 'Backspace')) return;
+  if (!state.cardBoard || !state.current || state.viewKey || cardBoard.editing || (e.key !== 'Delete' && e.key !== 'Backspace')) return;
   if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+  // (picked cards while the AI changes the board: said, not silently dropped; 2026-11-30 review)
+  if (cardBoard.locked) { if (state.boardPicks.length) boardToast('AI가 보드를 바꾸는 중에는 지울 수 없어요'); return; }
   const nodeIds = state.boardPicks.filter(r => r.kind === 'node').map(r => r.id), linkIds = state.boardPicks.filter(r => r.kind === 'link').map(r => r.id);
   if (!nodeIds.length && !linkIds.length) return;
   e.preventDefault();
@@ -1473,7 +1481,7 @@ function renderMessages() {
   // what the user did on the card board (lines moved, added or removed, cards removed or renamed, '확인 필요' settled, an
   // undo) stays in the conversation for the agents, but is not shown in the chat: a row of such lines was too busy
   // (2026-11-25, the user: "채팅창에 표시하지 말자 너무 정신 사납다")
-  const boardEdit = m => m.system && (m.linkEdit || m.removed || m.renamed || m.settled || m.undone || m.accepted);
+  const boardEdit = m => m.system && (m.linkEdit || m.removed || m.renamed || m.dated || m.settled || m.undone || m.accepted);
   let msgs = (state.current?.messages || []).filter(message => !message.confirmAsk && !boardEdit(message));
   msgs = [...msgs, ...[...state.outbox.values()].filter(message => message.planId === state.current?.id && !msgs.some(stored => stored.clientMessageId === message.clientMessageId))];
   // a plan made before the greeting existed still opens with it (shown only, not stored)

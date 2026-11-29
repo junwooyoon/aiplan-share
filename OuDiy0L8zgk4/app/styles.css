@@ -962,6 +962,10 @@ html[data-board-mode="print"] .cb-connect, html[data-board-mode="print"] .cb-fac
 .cb-marquee { position: absolute; z-index: 8; border: 1.5px solid var(--cb-blue); background: rgba(47, 95, 214, .08); border-radius: 4px; pointer-events: none; }
 /* an item's words being changed by the user */
 .cb-card.editing { cursor: text; }
+/* a card's date box (a double click on its date line, 2026-11-30): in the line's own type, framed as the words' box is */
+.cb-date-in { width: 11em; max-width: 100%; box-sizing: border-box; font: inherit; color: var(--cb-ink); background: #fff; border: 0; border-radius: 4px; padding: 0 4px; outline: 2px solid var(--cb-blue); outline-offset: 1px; cursor: text; user-select: text; -webkit-user-select: text; }
+.cb-date-in::placeholder { color: var(--cb-ink-3); }
+.cb-date-in.bad { outline-color: var(--cb-late); }
 .cb-card [contenteditable="true"] { outline: 2px solid var(--cb-blue); outline-offset: 2px; border-radius: 4px; background: #fff; cursor: text; user-select: text; -webkit-user-select: text; }
 
 /* while the AI changes the board: it can be panned, zoomed and picked, not edited. The frame is the NEW pink, a gradient
