@@ -1,0 +1,242 @@
+/* Look "depth", 깊이와 빛 (the Freeform canvas; night of 2026-11-27, design variants, STRATEGY 2 and research-hig 3 C).
+   ?look=depth or localStorage aiplan.look = depth (public/looks/look.js). Everything here is scoped under
+   html[data-cb-look="depth"]; its paper figure under html[data-board-mode="print"][data-cb-look="depth"].
+   The user that night: not black and white, fresh (산뜻한), Apple-HIG quality, and clean is not flat ("깔끔하다는게 무조건
+   2D 플랫한것을 깔끔하다고 하는 것은 아니야"): depth, material and light are welcome; the paper figure in colour (the
+   black-and-white one "약간 특허 설명서 같았어"). The professor and 준협: no clutter, no colour without a meaning, nothing
+   that needs explaining.
+   What it does, in layers (HIG Materials: the layers part by material, light and shadow, not by lines):
+   - the board is a plain light surface (its dot grid and diagonal light went in round 1, 2026-11-27: decoration at rest,
+     교수님, 준협, 연구실); a group's band is a flat tray a step darker;
+   - a card is thick white paper resting on it (e1: a hairline, a crisp 1px lip under it and a soft shadow); the goal rests
+     higher (e2, warm); a card under the pointer lifts to e2, a dragged one to e3 (scale 1.02); a ticked one sinks (e0: no
+     shadow, its hairline);
+   - colour lives only in the leading slot, and each colour says one kind: the mark itself in its increased-contrast
+     colour, bare (blue ring = 할 일, green page = 결과물, orange flag = 목표; the 일정's calendar leaf, a white leaf under a
+     teal head); the card body stays white. Red is only lateness. Notes are yellow stickers; faces are stickers with a
+     white rim. (Round 1 of the night's judges, 2026-11-27 05:10: the tinted tile behind every ring asked "체크박스인지
+     아이콘인지" (교수님), "two containers for one checkbox" (연구실, 태규's ticks only on 할 일), and the flag's square read
+     as a second container; the tiles went, the marks stay as they were);
+   - the flow's arrows are graphite with a white casing, so a crossing stays clean; a person's line is a lighter grey with
+   its dot on the card's side;
+   - glass only on the controls that float over the board (the zoom bar, the lens bar), never on cards (HIG: no Liquid
+     Glass in the content layer).
+   Never changes a card's box: the 할 일 keeps the base's geometry (its ring where kind's is), the goal's title moves 4px
+   right and its right padding gives the 4px back, text sizes are the base's. The layout agent's places stay valid. */
+
+html[data-cb-look="depth"] {
+  /* words: label, secondary, tertiary (the tertiary at the night's shared value, #666C76: 5.3:1 on white and 4.7:1 on a
+     grey capsule, round 1 judges R10, 2026-11-27; the base's #737983 is 4.4:1, and the tertiary carries D+1, a passed
+     leaf's date and a ticked title, words that say something) */
+  --cb-ink: #1C1F26; --cb-ink-2: #5A606B; --cb-ink-3: #666C76; --cb-glyph: #8A9099;
+  /* the flow's arrows, graphite (10:1 on the board); a person's line, Gray (HIG #8E8E93), with its end dot */
+  --cb-line: #4A5160;
+  --cb-assign: #8E8E93; --cb-assign-w: 2.5px;
+  /* the canvas: one plain surface, no dots, no light across it (the grey for the beam projector is the 프로젝터 view's,
+     styles.css html[data-projector]; 2026-11-27 evening, the user: the screen view keeps the designed colours) */
+  --cb-bg: #F3F4F7; --cb-dot: transparent;
+  --d-band: #EBEDF1;
+  /* a 일정's calendar leaf: its edge in the head's colour, so the leaf reads as one calendar, not a white box inside the
+     card (2026-11-27 evening, the user: "달력 테두리 더 진하게 ... 여백이 이상하게 들어온 것 처럼 보여") */
+  --d-cal-edge: var(--d-date);
+  --cb-card-edge: rgba(16, 24, 40, .085); --cb-fill: #F0F1F5; --cb-sep: #E4E5EA;
+  /* the kinds: the mark in the increased-contrast colour, a fill in the default colour (HIG Color, 2025: the
+     increased-contrast variants are 4.5:1 on white, the defaults 2.2-3.5:1); a tile (the kind's colour at about 10%) only
+     where the mark is a surface, the 결과물's page */
+  --d-task: #0088FF; --d-task-hi: #1E6EF4; --d-task-ring: #2E93FF;
+  --d-date: #008198;
+  --d-doc: #008932; --d-doc-fill: #34C759; --d-doc-tile: #E8F6EC;
+  --d-goal: #C55300;
+  --cb-goal-ink: #C55300; --cb-goal-fill: #FFF6EE; --cb-goal-edge: rgba(197, 83, 0, .20);
+  /* a note: a yellow sticker (Freeform), its glyph in the yellow's increased-contrast brown */
+  --cb-sand: #FFF1B8; --cb-sand-edge: rgba(161, 106, 0, .20); --cb-sand-ink: #3B3322; --cb-sand-ink-2: #6B5F47; --d-note-glyph: #A16A00;
+  /* red, only for lateness (HIG red, increased contrast: 4.56:1 on the white card) */
+  --cb-late: #E9152D; --cb-late-tint: #FFE9EB;
+  /* blue: what is pressed and picked (the 할 일's ring, a pick, the arrow handles); text and thin lines in the
+     increased-contrast blue */
+  --cb-blue: #1E6EF4; --cb-blue-soft: #E5F1FF; --cb-sel: #0088FF;
+  --cb-ring-sel: 0 0 0 calc(2.5px * var(--inv, 1)) var(--cb-sel), 0 0 0 calc(7px * var(--inv, 1)) rgba(0, 136, 255, .16);
+  --cb-ring-drop: 0 0 0 calc(4px * var(--inv, 1)) rgba(0, 136, 255, .30);
+  --cb-ring-mine: 0 0 0 calc(2px * var(--inv, 1)) rgba(0, 136, 255, .45);
+  /* shape, concentric: a card 18, a tile 10 (8-10 in from the card's corner), a lens ring 21 (the card 18 + 3), a note
+     12, tags capsules */
+  --cb-r-card: 18px; --cb-r-note: 12px; --cb-r-tag: 11px;
+  /* elevation (HIG: nearer is lighter and higher): e1 rest, e2 lifted (hover, lens, the goal), e3 dragged; e0 is none.
+     The 1px lip right under a card is its thickness, the soft shadow its height */
+  --cb-e1: 0 0 0 .5px rgba(16, 24, 40, .025), 0 1px 0 rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06), 0 5px 14px -3px rgba(16, 24, 40, .08);
+  --cb-e2: 0 1px 0 rgba(16, 24, 40, .04), 0 2px 5px rgba(16, 24, 40, .06), 0 14px 30px -6px rgba(16, 24, 40, .16);
+  --d-e3: 0 2px 6px rgba(16, 24, 40, .08), 0 22px 44px -8px rgba(16, 24, 40, .22);
+  --cb-e-flat: none;
+  /* (the goal rests at the lifted height in the neutral shadow: the warm glow read as decoration, 교수님/준협, round 2) */
+  --cb-e-goal: var(--cb-e2);
+  --d-e-note: inset 0 0 0 1px var(--cb-sand-edge), 0 1px 0 rgba(120, 88, 0, .07), 0 2px 5px rgba(120, 88, 0, .07), 0 6px 14px -4px rgba(120, 88, 0, .12);
+  --d-e-note-up: inset 0 0 0 1px var(--cb-sand-edge), 0 2px 5px rgba(120, 88, 0, .08), 0 14px 28px -6px rgba(120, 88, 0, .18);
+  /* glass, only on controls over the board (HIG Materials, WWDC25 219) */
+  --d-glass: rgba(255, 255, 255, .72);
+  --d-glass-edge: inset 0 1px 0 rgba(255, 255, 255, .85), 0 0 0 .5px rgba(16, 24, 40, .10), 0 8px 24px rgba(16, 24, 40, .12);
+}
+
+/* ---- the canvas and its bands ---- */
+html[data-cb-look="depth"] #card-viewport { background: var(--cb-bg); }
+/* (a band is a flat tray, a step darker than the canvas, so it needs no line of its own) */
+html[data-cb-look="depth"] .cb-band { background: var(--d-band); box-shadow: inset 0 0 0 1px rgba(16, 24, 40, .025); }
+
+/* ---- the card: thick white paper. Rest (e1), hover (e2), a ticked card sunk (e0: --cb-e-flat none, its hairline and
+   tertiary title as in the base) and the goal (--cb-e-goal) come through the base's own rules and tokens, so a pick, a
+   NEW mark, a drop target or a reach keeps its ring over them as in the base; only the drag is this look's own (e3, a
+   little larger, as HIG's lifted drag item) ---- */
+html[data-cb-look="depth"] .cb-card.cb-cell.dragging:not(.selected):not(.is-new):not(.is-changed):not(.drop-ok):not(.imp-mine) { box-shadow: var(--d-e3); }
+html[data-cb-look="depth"] .cb-card.dragging { scale: 1.02; opacity: .96; }
+@media (prefers-reduced-motion: reduce) { html[data-cb-look="depth"] .cb-card.dragging { scale: none; } }
+/* ---- the leading slot: the kind's mark, bare, in its increased-contrast colour (no tile behind it: 2026-11-27 05:10,
+   the judges, a ring in a tile asked whether it is a checkbox or an icon; HIG keeps a check ring bare) ---- */
+/* 할 일: a white ring in blue, the one thing ticked; ticked, it fills the full blue with a white check. The open ring
+   1.5px in a lighter blue (3.1:1 on white, above the 3:1 a control needs; round 1 judges, 2026-11-27: a column of 2px
+   saturated rings was "a field of blue" with no place to rest, 교수님 and 준협), so a lens's 3px ring with its halo
+   differs by weight, not by a new hue (the combine plan's conflict 1, as in look kind). The ring is a 22px border-box:
+   no card box moves */
+html[data-cb-look="depth"] .cb-check { border: 1.5px solid var(--d-task-ring); background: #fff; box-shadow: 0 1px 1px rgba(0, 72, 160, .10); }
+html[data-cb-look="depth"] button.cb-check:hover { border-color: var(--d-task-hi); color: rgba(0, 136, 255, .45); }
+html[data-cb-look="depth"] .cb-check.on, html[data-cb-look="depth"] button.cb-check.on:hover { background: var(--d-task); border-color: var(--d-task); color: #fff; box-shadow: none; }
+/* 일정: a calendar leaf, white under a teal head: the weekday white on the teal (4.6:1), the date near-black, an unknown
+   day's '?' in the secondary grey (round 1 judges, 2026-11-27: the teal number on a teal body was the weakest mark at
+   60% and turned mid-grey on light grey in print; teal stays in the head alone) */
+html[data-cb-look="depth"] .cb-cal { background: #fff; box-shadow: inset 0 0 0 1.5px var(--d-cal-edge); }
+html[data-cb-look="depth"] .cb-cal small { background: var(--d-date); color: #fff; }
+html[data-cb-look="depth"] .cb-cal b { color: var(--cb-ink); }
+html[data-cb-look="depth"] .cb-cal.none b { color: var(--cb-ink-2); }
+/* (a 일정 marked done steps back: its leaf grey, 5.2:1 under the white weekday) */
+html[data-cb-look="depth"] .cb-card.kind-milestone.done .cb-cal { background: #F2F2F7; box-shadow: inset 0 0 0 1.5px #8E8E93; }
+html[data-cb-look="depth"] .cb-card.kind-milestone.done .cb-cal small { background: #6C6C70; }
+/* (a 일정 whose day has passed, the shared data-passed hook, D+1 on: a used leaf, quietly: the head pale grey with the
+   weekday in the secondary grey (5:1), the date in the tertiary grey, the body and the title as they were, since nothing
+   was done (2026-11-27, the user: "끝남" read as finished; round 1 judges: on D+1 the tile stayed fully lit teal). It
+   stays apart from a done 일정 (a dark head on a grey leaf, its title grey too) and from the lens's dimming (opacity on
+   lines and notes only). The leaf stays white over the shared rule's grey fill (styles.css, night/fix-shared 6456ce6),
+   so the two greys of a passed and a done leaf do not meet; the shared rule's lighter number weight is kept */
+html[data-cb-look="depth"] .cb-card[data-passed]:not(.done) .cb-cal { background: #fff; box-shadow: inset 0 0 0 1.5px #C7C7CC; }
+html[data-cb-look="depth"] .cb-card[data-passed]:not(.done) .cb-cal small { background: #E5E5EA; color: var(--cb-ink-2); }
+html[data-cb-look="depth"] .cb-card[data-passed]:not(.done) .cb-cal b { color: var(--cb-ink-3); }
+/* 결과물: the page is its tile, green: a light green sheet in a green edge while it is to be made, solid green with white
+   lines once made (hollow = to do, filled = done, as the ring) */
+html[data-cb-look="depth"] .cb-doc .pg { fill: var(--d-doc-tile); stroke: var(--d-doc); stroke-width: 1.6; }
+html[data-cb-look="depth"] .cb-doc .fold { stroke: var(--d-doc); }
+html[data-cb-look="depth"] .cb-doc.made .pg { fill: var(--d-doc-fill); stroke: var(--d-doc-fill); }
+html[data-cb-look="depth"] .cb-doc.made .fold { stroke: #fff; stroke-opacity: .85; }
+html[data-cb-look="depth"] .cb-doc .ln { stroke: #fff; }
+/* 목표: the one card that rests high (e2), one flat warm fill (no light from its top, no warm glow: 2026-11-27 round 2,
+   준협 "평평한 색 한 장"), a warm hairline, the flag in deep orange, bare (its square went with the tiles: 교수님 read it as a second container, and the flag alone holds in
+   grey); no bar down its edge (the flag, the fill and the height already set it apart). The padding the bar needed goes
+   to the gap after the flag: the title starts and wraps where it did */
+html[data-cb-look="depth"] .cb-card.cb-cell.kind-goal { padding-left: 14px; column-gap: 16px; }
+html[data-cb-look="depth"] .cb-card.cb-cell.kind-goal:not(.imp-down):not(.imp-mine) { background: var(--cb-goal-fill); }
+html[data-cb-look="depth"] .cb-card.cb-cell.kind-goal:not(.selected):not(.is-new):not(.is-changed):not(.hl):not(.imp-down):not(.imp-mine) { border-left-color: var(--cb-goal-edge); }
+html[data-cb-look="depth"] .cb-card.kind-goal .cb-lead { color: var(--d-goal); }
+
+/* ---- people: a face is a sticker, a white rim and the resting shadow ---- */
+html[data-cb-look="depth"] .cb-face { border-width: 2px; box-shadow: 0 0 0 .5px rgba(16, 24, 40, .10), 0 1px 0 rgba(16, 24, 40, .05), 0 2px 4px rgba(16, 24, 40, .07), 0 6px 16px -4px rgba(16, 24, 40, .12); }
+html[data-cb-look="depth"] .cb-card.kind-person:not(.selected):not(.is-new):not(.is-changed):not(.drop-ok):not(.imp-down):not(.imp-mine):hover .cb-face { box-shadow: 0 0 0 .5px rgba(16, 24, 40, .10), 0 2px 5px rgba(16, 24, 40, .07), 0 14px 30px -6px rgba(16, 24, 40, .18); }
+
+/* ---- a note: a yellow sticker, square corners rounded 12, a warm shadow ---- */
+html[data-cb-look="depth"] .cb-card.cb-note:not(.selected):not(.is-new):not(.is-changed):not(.imp-mine) { box-shadow: var(--d-e-note); }
+html[data-cb-look="depth"] .cb-card.cb-note:not(.selected):not(.is-new):not(.is-changed):not(.imp-mine):hover { box-shadow: var(--d-e-note-up); }
+html[data-cb-look="depth"] .cb-note-g { color: var(--d-note-glyph); }
+
+/* ---- lines: the flow graphite 2.5px in a white casing (each line its own, so the one over a crossing cuts the one
+   under it cleanly); a person's line the same casing ---- */
+:where(html[data-cb-look="depth"]) .cb-links .flow path:where(:not(.memo):not(.tie)) { filter: drop-shadow(1.25px 0 0 #fff) drop-shadow(-1.25px 0 0 #fff) drop-shadow(0 1.25px 0 #fff) drop-shadow(0 -1.25px 0 #fff); }
+:where(html[data-cb-look="depth"]) .cb-links path { stroke-width: 2.5; }
+:where(html[data-cb-look="depth"]) .cb-links .cb-stub path:where(:not(.flag)) { stroke-width: 2.5; }
+
+/* ---- tags: capsules ---- */
+html[data-cb-look="depth"] .cb-tag { background: var(--cb-fill); }
+
+/* ---- glass on the controls over the board, the zoom bar and the lens bar; their buttons capsules ---- */
+html[data-cb-look="depth"] body.card-board #zoom { background: var(--d-glass); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); border-color: transparent; border-radius: 999px; padding: 4px 6px; box-shadow: var(--d-glass-edge); }
+html[data-cb-look="depth"] body.card-board #zoom button { border-radius: 999px; }
+html[data-cb-look="depth"] .cb-lens-bar { background: var(--d-glass); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); border-color: transparent; box-shadow: var(--d-glass-edge); }
+/* (a lit card rises to e2 under a 3px ring of the picking blue, 21 round: the card's 18 + 3) */
+:where(html[data-cb-look="depth"]) .cb-stage.lensing .cb-card.cb-cell.lens-on { box-shadow: var(--cb-e2); }
+:where(html[data-cb-look="depth"]) .cb-stage.lensing .cb-card.cb-cell.lens-on, :where(html[data-cb-look="depth"]) .cb-stage.lensing .cb-card.lens-on > .cb-shape { outline-width: 3px; }
+
+/* ==== the paper figure, in colour: a white page with a white margin round a #F5F5F7 plate with round corners, white
+   cards with a #C7C7CC hairline and no shadow (round 1 judges, 2026-11-27: the plate touched the image's edges, and the
+   shadows and the tiles behind the rings went muddy and grey-boxed in greyscale), the marks bare as on the screen, faces
+   in full colour; no gradient, no casing, no hatching, no double rule, no black flag; the key the same marks in colour, in
+   one line, with no rule over it. Geometry stays the base paper figure's (the leaf's 1.25px edge, the note's 12px top,
+   the late day's padding), so the figure lays out as it did ==== */
+html[data-board-mode="print"][data-cb-look="depth"] {
+  --cb-ink: #1C1F26; --cb-ink-2: #5A606B; --cb-ink-3: #666C76; --cb-glyph: #8A9099; --cb-line: #3A3F47;
+  --cb-assign: #8E8E93; --cb-assign-w: 2.5px;
+  --cb-bg: #F5F5F7; --cb-dot: transparent; --d-band: #EAEBEF;
+  --cb-edge: #C7C7CC; --cb-card-edge: #C7C7CC; --cb-fill: #EDEDF2; --cb-sep: #D9DBE0;
+  /* (the goal's 1px edge in the goal ink, so the figure still marks the goal in greyscale print: round 2, from look-kind) */
+  --cb-goal-fill: #FFF4EA; --cb-goal-edge: #C55300; --cb-goal-ink: #C55300;
+  --cb-hair: #DEDFE3; --cb-rule: #C5C9D0; --cb-chip: #EFF0F2;
+  --cb-sand: #FFF0B0; --cb-sand-edge: rgba(161, 106, 0, .34); --cb-sand-ink: #3B3322; --cb-sand-ink-2: #6B5F47;
+  --d-doc-tile: #DDF3E3;
+  --cb-e1: none; --cb-e2: none; --cb-e-note: none; --cb-e-flat: none;
+  --cb-e-goal: none; --cb-late: #D70015; --d-e-note: inset 0 0 0 1px var(--cb-sand-edge);
+  --d-e-note-up: var(--d-e-note);
+}
+html[data-board-mode="print"][data-cb-look="depth"], html[data-board-mode="print"][data-cb-look="depth"] body { background: #FFFFFF; }
+html[data-board-mode="print"][data-cb-look="depth"] #card-viewport { background: var(--cb-bg); }
+/* (the dev renderer's figure, cut to what is drawn: the plate drawn 10px in from the image's edge, its corners round 18
+   on the white page; the padding is inside the figure's own size and moves nothing, the board being placed absolutely) */
+html[data-board-mode="print"][data-cb-look="depth"] body > #card-viewport { box-sizing: border-box; padding: 10px; border-radius: 28px; background-clip: content-box; }
+html[data-board-mode="print"][data-cb-look="depth"] .cb-band { box-shadow: none; }
+html[data-board-mode="print"][data-cb-look="depth"] .cb-links .flow path, html[data-board-mode="print"][data-cb-look="depth"] .cb-links path { filter: none; }
+/* (the ring blue again, not the paper's grey edge) */
+html[data-board-mode="print"][data-cb-look="depth"] .cb-check { border-color: var(--d-task); box-shadow: none; }
+html[data-board-mode="print"][data-cb-look="depth"] .cb-check.on { background: var(--d-task); }
+/* (the leaf's paper edge in the neutral hairline, as the cards': teal is the head's alone) */
+html[data-board-mode="print"][data-cb-look="depth"] .cb-cal { box-shadow: none; }
+/* (the goal: its warm sheet flat, its hairline, the base's paper padding; no double rule) */
+html[data-board-mode="print"][data-cb-look="depth"] .cb-card.cb-cell.kind-goal:not(.imp-down):not(.imp-mine) { padding-left: 14px; column-gap: 16px; padding-right: 12px; background: var(--cb-goal-fill); border-color: var(--cb-goal-edge); box-shadow: var(--cb-e-goal); }
+/* (a note: the sticker flat, its warm edge, no hatched top; the base's 12px top kept) */
+html[data-board-mode="print"][data-cb-look="depth"] .cb-card.cb-note, html[data-board-mode="print"][data-cb-look="depth"] .cb-card.cb-note:hover { background: var(--cb-sand); box-shadow: var(--d-e-note); }
+html[data-board-mode="print"][data-cb-look="depth"] .cb-card.cb-note.selected { box-shadow: var(--d-e-note), var(--cb-ring-sel); }
+/* (faces in full colour, a white rim on a hairline, no shadow) */
+html[data-board-mode="print"][data-cb-look="depth"] .cb-face, html[data-board-mode="print"][data-cb-look="depth"] .cb-card:hover .cb-face,
+html[data-board-mode="print"][data-cb-look="depth"] .cb-card.is-new .cb-face, html[data-board-mode="print"][data-cb-look="depth"] .cb-card.is-changed .cb-face { border-width: 2px; box-shadow: 0 0 0 1px var(--cb-edge); }
+html[data-board-mode="print"][data-cb-look="depth"] .cb-card.selected .cb-face { box-shadow: 0 0 0 1px var(--cb-edge), var(--cb-ring-sel); }
+html[data-board-mode="print"][data-cb-look="depth"] .cb-face img { filter: none; }
+/* (tags a soft capsule; a late day its red words alone, in colour print the red is enough: the base paper figure's red box round each part read as two capsules, "~12/8 화" and "· D+8"; the width its padding gave kept as an empty margin after the words, so the line wraps where it did, the words starting under the title; the dot between the parts red too) */
+html[data-board-mode="print"][data-cb-look="depth"] .cb-tag { background: var(--cb-fill); box-shadow: none; }
+html[data-board-mode="print"][data-cb-look="depth"] .cb-st.late { background: none; box-shadow: none; padding: 0; margin-right: 12px; }
+html[data-board-mode="print"][data-cb-look="depth"] .cb-st.late + .cb-st.late { margin-right: 24px; }
+html[data-board-mode="print"][data-cb-look="depth"] .cb-st.late + .cb-st.late::before { margin-left: -12px; color: var(--cb-late); }
+/* the key: the same marks in colour, in one line, no rule over it */
+html[data-board-mode="print"][data-cb-look="depth"] .cb-legend:not(:empty) { box-shadow: none; color: var(--cb-ink); }
+html[data-cb-look="depth"] .cb-key-g .k-edge { fill: #FFFFFF; stroke: #C7C7CC; stroke-width: 1.25; }
+html[data-cb-look="depth"] .cb-key-g .k-text { stroke: #AEAEB2; }
+html[data-cb-look="depth"] .cb-key[data-key="task"] .k-glyph { fill: #FFFFFF; stroke: var(--d-task); stroke-width: 1.8; }
+html[data-cb-look="depth"] .cb-key-g .k-cal { fill: #FFFFFF; stroke: #AEAEB2; stroke-width: 1.1; }
+html[data-cb-look="depth"] .cb-key-g .k-calhead { stroke: var(--d-date); stroke-width: 3; }
+html[data-cb-look="depth"] .cb-key-g .k-num { stroke: var(--cb-ink); }
+html[data-cb-look="depth"] .cb-key[data-key="page"] .k-glyph { stroke: var(--d-doc); }
+html[data-cb-look="depth"] .cb-key[data-key="page"] .k-paper.k-glyph { fill: var(--d-doc-tile); }
+html[data-cb-look="depth"] .cb-key-g .k-docfill { fill: var(--d-doc-fill); stroke: var(--d-doc-fill); }
+html[data-cb-look="depth"] .cb-key-g .k-docline { stroke: #FFFFFF; }
+html[data-cb-look="depth"] .cb-key-g .k-goal { fill: var(--cb-goal-fill); stroke: var(--cb-goal-edge); stroke-width: 1.25; }
+html[data-cb-look="depth"] .cb-key-g .k-goal-rule { stroke: none; }
+html[data-cb-look="depth"] .cb-key-g .k-flag { fill: var(--d-goal); stroke: var(--d-goal); }
+html[data-cb-look="depth"] .cb-key-g .k-note { fill: var(--cb-sand); stroke: var(--cb-sand-edge); }
+html[data-cb-look="depth"] .cb-key-g .k-hatch { display: none; }
+html[data-cb-look="depth"] .cb-key[data-key="note"] .k-glyph { stroke: var(--d-note-glyph); }
+html[data-cb-look="depth"] .cb-key-g .k-skin { fill: #AEAEB2; }
+html[data-cb-look="depth"] .cb-key-g .k-ring { stroke: #C7C7CC; }
+html[data-cb-look="depth"] .cb-key-g .k-ink { fill: var(--cb-line); }
+
+/* ==== finished work steps back (2026-11-27 evening, the user: "완료된 일의 시인성을 떨어트려야 할 듯. 아예 노드가 좀 더 회색이
+   되고 글자도 더 회색이 되어야 할듯"): a ticked 할 일, a made 결과물 and a done 일정 on a grey card, flat, every word in the
+   tertiary grey, the filled ring and the page in grey ==== */
+html[data-cb-look="depth"] .cb-card.cb-cell.done:not(.selected):not(.is-new):not(.is-changed) { background: #ECEEF2; border-color: rgba(16, 24, 40, .06); box-shadow: none; }
+html[data-cb-look="depth"] .cb-card.cb-cell.done .cb-title, html[data-cb-look="depth"] .cb-card.cb-cell.done .cb-sub, html[data-cb-look="depth"] .cb-card.cb-cell.done .cb-st { color: #9AA0A9; }
+html[data-cb-look="depth"] .cb-card.cb-cell.done .cb-tag { background: #E1E4E9; color: #9AA0A9; }
+html[data-cb-look="depth"] .cb-card.done .cb-check.on, html[data-cb-look="depth"] .cb-card.done button.cb-check.on:hover { background: #AEB4BD; border-color: #AEB4BD; }
+html[data-cb-look="depth"] .cb-card.done .cb-doc .pg { fill: #AEB4BD; stroke: #AEB4BD; }
+/* ==== the work to do first, always blue (2026-11-27 evening, the user: "현재 가장 먼저 해야 하는 일은 항상 파랗게 하이라이트
+   되어야 할듯(그래프 토폴로지 상 가장 앞단에 있는 업무 혹은 업무들)"): the 할 일 whose work before it is all done
+   (card-board.js readyIds), a blue edge and a faint blue ground; the paper figure leaves it out ==== */
+html[data-cb-look="depth"]:not([data-board-mode="print"]) .cb-card.cb-cell.ready:not(.selected):not(.is-new):not(.is-changed):not(.done) { border-color: var(--d-task); box-shadow: 0 0 0 1.5px var(--d-task), var(--cb-e1); background: #F5F9FF; }

@@ -1,0 +1,149 @@
+/* The look "state": colour says where time presses, and only there (night of 2026-11-27, design variant B of
+   $SP/night/research-hig.md; public/looks/state.md says what each colour means, one line each).
+   The user that night: "전체적으로 너무 흑백이라 좀 느낌이 산뜻하지 않아 ... 디자인 가이드 다시 봐바", "깔끔하다는게 무조건 2D 플랫한것을
+   깔끔하다고 하는 것은 아니야", and the paper figure "흰검으로 표시하는건 또 이상해. 약간 특허 설명서 같았어"; the professor and 준협
+   cannot stand colour used without meaning or anything that has to be explained.
+   So: the kinds are told by shape alone, in graphite and the system greys (a ring, a calendar leaf, a page, a flag); the
+   leading slot lights up in one of four system colours when time presses on that card: orange within three days (D-3 to
+   D-1), blue on the day (오늘), red when work is past its day and not done, green once it is done (a ticked 할 일, a made
+   결과물). A board with nothing urgent is white and graphite on the system grey, with faces and notes as its only other
+   colour; the depth is Apple's three heights (a done card sinks flat into the board, a card rests, the goal and a card
+   under the pointer or the lens float, a dragged card lifts highest) and glass only on the controls.
+   HIG 2025 colours: a fill or a mark of 2px or more takes the default value, words and thinner lines the increased-
+   contrast one (each about 4.55:1 on white). Every card keeps its box (radii, rings and shadows only; checked against the
+   base with boxes.json), text sizes are unchanged. Rules repeat the base selector under :where(), so they weigh what the
+   base rule weighs and win by coming later, never over a pick, a NEW ring or the lens. */
+:root:where([data-cb-look="state"]) {
+  --cb-ink: #1D1D1F; --cb-ink-2: #5E5E63; --cb-ink-3: #6E6E73; --cb-glyph: #8E8E93; --cb-line: #3A3F47;
+  --cb-paper: #FFFFFF; --cb-bg: #F2F2F7; --cb-dot: transparent;
+  --cb-assign: #8E8E93; --cb-assign-w: 2.25px;
+  --cb-card-edge: rgba(0, 0, 0, .07); --cb-sep: #E5E5EA; --cb-fill: #F2F2F7;
+  --cb-cal: #F2F2F7; --cb-cal-head: #E5E5EA;
+  --cb-doc: #FFFFFF; --cb-doc-edge: #3A3F47; --cb-doc-fold: #3A3F47; --cb-doc-made: #34C759;
+  --cb-goal-fill: #FFFFFF; --cb-goal-edge: rgba(0, 0, 0, .08); --cb-goal-ink: #3A3F47;
+  --cb-hair: #E5E5EA; --cb-rule: #C7C7CC; --cb-chip: #F2F2F7;
+  --cb-sand: #F7F1E3; --cb-sand-edge: rgba(122, 92, 30, .16); --cb-sand-ink: #3B3322; --cb-sand-ink-2: #6B5F47;
+  /* (the lens's paler sand for a lit card's own notes stays paler than this lighter sand; its watch ring in ink like its
+     now ring, as orange here says "within three days") */
+  --cb-sand-quiet: #FBF8F1; --lens-watch: var(--cb-ink);
+  --cb-late: #E9152D; --cb-late-tint: #FDE7E9;
+  --cb-r-card: 18px; --cb-r-note: 12px; --cb-r-tag: 999px;
+  /* heights: e0 a done card (no shadow, flat on the board), e1 at rest, e2 the goal, under the pointer, lit by the lens,
+     e3 being dragged */
+  --cb-e1: 0 1px 2px rgba(0, 0, 0, .06), 0 3px 10px rgba(0, 0, 0, .05);
+  --cb-e2: 0 2px 4px rgba(0, 0, 0, .06), 0 12px 28px rgba(0, 0, 0, .10);
+  --cb-e3: 0 18px 40px rgba(0, 0, 0, .16);
+  --cb-e-flat: none;
+  /* (the goal a thick card: a hair of edge just under it, then e2) */
+  --cb-e-goal: 0 0 0 .5px rgba(0, 0, 0, .04), 0 1px 0 rgba(0, 0, 0, .05), 0 2px 4px rgba(0, 0, 0, .06), 0 12px 28px rgba(0, 0, 0, .11);
+  /* the four time states */
+  --st-now: #0088FF; --st-now-ink: #1E6EF4;
+  --st-soon: #FF8D28; --st-soon-ink: #C55300;
+  --st-late: #FF383C; --st-late-ink: #E9152D;
+  --st-done: #34C759;
+  --glass: rgba(255, 255, 255, .72);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .85), 0 0 0 .5px rgba(0, 0, 0, .08), 0 8px 24px rgba(0, 0, 0, .12);
+}
+
+/* ---- the board: the system grey, no dot grid (nothing under a lane's band either) ---- */
+:where(html[data-cb-look="state"]) #card-viewport { background-image: none; }
+:where(html[data-cb-look="state"]) .cb-band { border-radius: 24px; background: rgba(0, 0, 0, .03); }
+
+/* ---- heights. A done card sinks: no shadow, a fainter edge, a paper the board shows through a little ---- */
+:where(html[data-cb-look="state"]) .cb-card.cb-cell.done { --cb-paper: rgba(255, 255, 255, .6); --cb-card-edge: rgba(0, 0, 0, .05); }
+:where(html[data-cb-look="state"]) .cb-card.cb-cell.dragging, :where(html[data-cb-look="state"]) .cb-card.cb-note.dragging { box-shadow: var(--cb-e3); }
+:where(html[data-cb-look="state"]) .cb-card.dragging { scale: 1.02; opacity: .94; transition: box-shadow .15s, scale .15s cubic-bezier(.2, .8, .2, 1), opacity .15s; }
+:where(html[data-cb-look="state"]) .cb-face { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .10), var(--cb-e1); }
+:where(html[data-cb-look="state"]) .cb-card.kind-person:hover .cb-face { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .10), var(--cb-e2); }
+:where(html[data-cb-look="state"]) .cb-card.kind-person.dragging .cb-face { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .10), var(--cb-e3); }
+/* (a card the lens lights floats as one under the pointer does; the lens keeps its own ring) */
+:where(html[data-cb-look="state"]) .cb-stage.lensing .cb-card.cb-cell.lens-on { box-shadow: var(--cb-e2); }
+
+/* ---- the kinds by shape, at rest in grey and graphite ---- */
+/* 할 일: a 2px grey ring (the only thing ticked) */
+:where(html[data-cb-look="state"]) .cb-check { border-width: 2px; transition: background-color .15s, border-color .15s, color .15s; }
+/* 결과물: a page drawn in graphite while it is still to be made */
+:where(html[data-cb-look="state"]) .cb-doc .pg, :where(html[data-cb-look="state"]) .cb-doc .fold { stroke-width: 1.8; }
+/* (a made page's lines and fold in plain white, also on a done card, whose paper the board shows through) */
+:where(html[data-cb-look="state"]) .cb-doc .ln, :where(html[data-cb-look="state"]) .cb-doc.made .fold { stroke: #FFFFFF; }
+/* 목표: the one white card that rests lifted, a graphite flag; no tint, no bar (orange is a time state here). The bar's
+   room goes to the right, so the title wraps where it did */
+:where(html[data-cb-look="state"]) .cb-card.cb-cell.kind-goal { padding-left: 14px; padding-right: 20px; background: var(--cb-goal-fill); border-left-color: var(--cb-goal-edge); }
+/* (flow arrows graphite and a step heavier; a goal's small flag the same) */
+:where(html[data-cb-look="state"]) .cb-links path { stroke-width: 2.25; }
+:where(html[data-cb-look="state"]) .cb-links .cb-stub path { stroke-width: 2.25; }
+
+/* ---- time: the leading slot takes the state's colour, the D-day words the same hue ---- */
+/* within three days (D-3 to D-1): orange */
+:where(html[data-cb-look="state"]) .cb-card.kind-milestone:has(.cb-st.soon) .cb-cal small { background: var(--st-soon); color: var(--cb-ink); }
+:where(html[data-cb-look="state"]) .cb-card.kind-task:has(.cb-st.soon) .cb-check:not(.on) { border-color: var(--st-soon); }
+:where(html[data-cb-look="state"]) .cb-card.kind-deliverable:has(.cb-st.soon) .cb-doc:not(.made) :is(.pg, .fold) { stroke: var(--st-soon); stroke-width: 2; }
+:where(html[data-cb-look="state"]) .cb-st.soon { color: var(--st-soon-ink); }
+/* the day itself: blue, and 오늘 on a blue capsule (its separating dot stays outside the capsule) */
+:where(html[data-cb-look="state"]) .cb-card.kind-milestone:has(.cb-st.today) .cb-cal small { background: var(--st-now-ink); color: #FFFFFF; }
+:where(html[data-cb-look="state"]) .cb-card.kind-task:has(.cb-st.today) .cb-check:not(.on) { border-color: var(--st-now); }
+:where(html[data-cb-look="state"]) .cb-card.kind-deliverable:has(.cb-st.today) .cb-doc:not(.made) :is(.pg, .fold) { stroke: var(--st-now); stroke-width: 2; }
+:where(html[data-cb-look="state"]) .cb-st.today { padding: 0 8px; border-radius: 999px; background: var(--st-now-ink); color: #FFFFFF; }
+:where(html[data-cb-look="state"]) .cb-st + .cb-st.today { position: relative; margin-left: 10px; }
+:where(html[data-cb-look="state"]) .cb-st + .cb-st.today::before { position: absolute; left: -10px; top: 0; margin: 0; color: var(--cb-ink-3); }
+/* past its day and not done (a 할 일, a 결과물 still to make): red; a 일정 after its day is neither (D+1 in grey, its
+   leaf as it was: 2026-11-27, the user) */
+:where(html[data-cb-look="state"]) .cb-card.kind-task:has(.cb-st.late) .cb-check:not(.on) { border-color: var(--st-late); }
+:where(html[data-cb-look="state"]) .cb-card.kind-deliverable:has(.cb-st.late) .cb-doc:not(.made) :is(.pg, .fold) { stroke: var(--st-late); stroke-width: 2; }
+/* done: green, filled (a ticked ring with a white check, a made page with white lines, a 일정 marked done, a goal won) */
+:where(html[data-cb-look="state"]) .cb-check.on { background: var(--st-done); border-color: var(--st-done); color: #FFFFFF; }
+:where(html[data-cb-look="state"]) .cb-card.kind-milestone.done .cb-cal small { background: var(--st-done); color: var(--cb-ink); }
+:where(html[data-cb-look="state"]) .cb-card.kind-goal.done .cb-lead { color: var(--st-done); }
+
+/* ---- glass, on the controls only (never on a card): the zoom bar, the lens bar, the chat box ---- */
+:where(html[data-cb-look="state"]) body.card-board #zoom { padding: 4px 6px; border-color: transparent; border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: var(--glass-edge); }
+:where(html[data-cb-look="state"]) body.card-board #zoom button { border-radius: 999px; }
+:where(html[data-cb-look="state"]) .cb-lens-bar { border-color: transparent; background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: var(--glass-edge); }
+:where(html[data-cb-look="state"]) body.card-board #input { border-color: rgba(0, 0, 0, .08); border-radius: 20px; background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 1px 3px rgba(0, 0, 0, .05), 0 6px 18px rgba(0, 0, 0, .06); }
+
+/* ---- the paper figure, in colour: a white page, the board a #F5F5F7 rounded plate inside a white margin; white cards
+   with a 0.6pt grey edge and one light shadow; faces in full colour; the notes' sand; the four state colours as on the
+   screen; no hatching, no double rule, no ink edges; the key the cards' own marks in one line, no rule over it ---- */
+html[data-board-mode="print"][data-cb-look="state"] {
+  --cb-ink: #1D1D1F; --cb-ink-2: #48484A; --cb-ink-3: #636366; --cb-glyph: #8E8E93; --cb-line: #3A3F47;
+  --cb-paper: #FFFFFF; --cb-bg: #F5F5F7; --cb-dot: transparent;
+  --cb-assign: #8E8E93; --cb-assign-w: 2.5px;
+  --cb-edge: #C7C7CC; --cb-card-edge: #C7C7CC; --cb-sep: #D1D1D6; --cb-fill: #F2F2F7;
+  --cb-cal: #F2F2F7; --cb-cal-head: #E5E5EA;
+  --cb-doc: #FFFFFF; --cb-doc-edge: #3A3F47; --cb-doc-fold: #3A3F47; --cb-doc-made: #34C759;
+  --cb-goal-fill: #FFFFFF; --cb-goal-edge: #C7C7CC; --cb-goal-ink: #3A3F47;
+  --cb-hair: #D1D1D6; --cb-rule: #AEAEB2; --cb-chip: #F2F2F7;
+  --cb-sand: #F6EDD5; --cb-sand-edge: rgba(122, 92, 30, .28); --cb-sand-ink: #3B3322; --cb-sand-ink-2: #6B5F47; --cb-sand-quiet: #FAF6EC;
+  --cb-late: #E9152D;
+  --cb-e1: 0 1px 2px rgba(0, 0, 0, .10); --cb-e2: var(--cb-e1); --cb-e-flat: none; --cb-e-goal: 0 1px 3px rgba(0, 0, 0, .14);
+}
+html[data-board-mode="print"][data-cb-look="state"], html[data-board-mode="print"][data-cb-look="state"] body { background: #FFFFFF; }
+html[data-board-mode="print"][data-cb-look="state"] #card-viewport { background: var(--cb-bg); border-radius: 30px; box-shadow: inset 0 0 0 12px #FFFFFF; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-band { background: rgba(0, 0, 0, .035); }
+html[data-board-mode="print"][data-cb-look="state"] .cb-card.cb-cell.done { --cb-paper: #FFFFFF; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-cal { border: 0; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-tag { background: var(--cb-fill); box-shadow: none; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-st.late { padding: 0; border-radius: 0; box-shadow: none; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-check { border-color: var(--cb-glyph); box-shadow: none; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-check.on { border-color: var(--st-done); }
+html[data-board-mode="print"][data-cb-look="state"] .cb-card.cb-cell.kind-goal { padding-left: 14px; background: var(--cb-goal-fill); border-color: var(--cb-goal-edge); box-shadow: var(--cb-e-goal); }
+html[data-board-mode="print"][data-cb-look="state"] .cb-face, html[data-board-mode="print"][data-cb-look="state"] .cb-card:hover .cb-face,
+html[data-board-mode="print"][data-cb-look="state"] .cb-card.is-new .cb-face, html[data-board-mode="print"][data-cb-look="state"] .cb-card.is-changed .cb-face { border-width: 4px; box-shadow: 0 0 0 .75px var(--cb-edge), 0 1px 2px rgba(0, 0, 0, .10); }
+html[data-board-mode="print"][data-cb-look="state"] .cb-face img { filter: none; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-card.cb-note, html[data-board-mode="print"][data-cb-look="state"] .cb-card.cb-note:hover { padding-top: 9px; background: var(--cb-sand); box-shadow: inset 0 0 0 1px var(--cb-sand-edge), var(--cb-e1); }
+html[data-board-mode="print"][data-cb-look="state"] .cb-legend:not(:empty) { padding-top: 6px; box-shadow: none; color: var(--cb-ink); }
+/* (the key's marks as the cards draw them: a grey ring, a grey leaf, a graphite page, a green made page, a white card
+   with a graphite flag, a sand note without hatching, a face, the two lines) */
+html[data-board-mode="print"][data-cb-look="state"] .cb-key-g .k-edge, html[data-board-mode="print"][data-cb-look="state"] .cb-key-g .k-ring { stroke: var(--cb-edge); stroke-width: 1; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-key-g .k-text { stroke: var(--cb-ink-3); }
+html[data-board-mode="print"][data-cb-look="state"] .cb-key[data-key="task"] .k-glyph { stroke: var(--cb-glyph); stroke-width: 1.6; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-key[data-key="page"] .k-glyph { stroke: var(--cb-doc-edge); }
+html[data-board-mode="print"][data-cb-look="state"] .cb-key[data-key="note"] .k-glyph { stroke: var(--cb-sand-ink); }
+html[data-board-mode="print"][data-cb-look="state"] .cb-key-g .k-cal { fill: var(--cb-cal); stroke: var(--cb-rule); stroke-width: .8; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-key-g .k-calhead { stroke: var(--cb-rule); }
+html[data-board-mode="print"][data-cb-look="state"] .cb-key-g .k-goal { fill: var(--cb-goal-fill); stroke: var(--cb-edge); stroke-width: 1; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-key-g .k-goal-rule, html[data-board-mode="print"][data-cb-look="state"] .cb-key-g .k-hatch { display: none; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-key-g .k-flag { fill: var(--cb-goal-ink); stroke: var(--cb-goal-ink); }
+html[data-board-mode="print"][data-cb-look="state"] .cb-key-g .k-note { fill: var(--cb-sand); stroke: var(--cb-sand-edge); stroke-width: 1; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-key-g .k-skin { fill: #AEAEB2; }
+html[data-board-mode="print"][data-cb-look="state"] .cb-key-g .k-flow { stroke-width: 2.25; }

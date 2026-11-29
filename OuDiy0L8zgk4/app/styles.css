@@ -1,0 +1,1057 @@
+:root {
+  --bg: #f3f5f8;
+  --panel: #ffffff;
+  --ink: #1b2b4b;
+  --text: #2f3a4f;
+  --muted: #6b7486;
+  --line: #e2e7ee;
+  --accent: #2f6fe0;
+  --accent-soft: #eaf1fd;
+  --danger: #d33a4f;
+  --chat-w: 25vw;   /* a quarter of the screen (reply length is sized to it) */
+  font-family: 'Pretendard Variable', Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); }
+button { font: inherit; cursor: pointer; }
+#app { display: flex; height: 100vh; overflow: hidden; }
+
+/* Claude tool approval requests (progress is shown in the chat) */
+#runtime-panel { flex: none; max-height: 40%; overflow: auto; padding: 0 12px 10px; border-top: 1px solid var(--line); font-size: 13px; }
+.runtime-request { margin-top: 10px; overflow-wrap: anywhere; }
+.runtime-request + .runtime-request { padding-top: 10px; border-top: 1px solid var(--line); }
+.runtime-request label { display: block; margin: 8px 0; }
+.runtime-request input, .runtime-request textarea { box-sizing: border-box; display: block; width: 100%; margin-top: 5px; }
+.runtime-request pre { max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+#runtime-panel[hidden] { display: none; }
+/* chat */
+#chat { width: var(--chat-w); min-width: 300px; max-width: 70vw; display: flex; flex-direction: column; background: var(--panel); border-right: 1px solid var(--line); position: relative; }
+.chat-head { display: flex; gap: 6px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); position: relative; }
+#plan-select { flex: 1; min-width: 0; font: inherit; font-weight: 600; color: var(--ink); padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.icon-btn { width: 34px; height: 34px; border: 1px solid var(--line); background: #fff; border-radius: 8px; color: var(--ink); font-size: 17px; line-height: 1; }
+.icon-btn:hover { background: var(--accent-soft); }
+.menu { position: absolute; right: 52px; top: 48px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(20, 30, 50, .12); padding: 4px; z-index: 10; display: flex; flex-direction: column; min-width: 150px; }
+.menu button { text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 6px; color: var(--ink); }
+.menu button:hover { background: var(--accent-soft); }
+.menu .danger { color: var(--danger); }
+.banner { margin: 10px 12px 0; padding: 10px 12px; background: #fff7e6; border: 1px solid #f3dca6; border-radius: 10px; font-size: 14px; color: #6a4a07; }
+.banner button { border: 0; background: none; color: var(--accent); font-weight: 600; padding: 0 2px; }
+#messages { flex: 1; overflow-y: auto; padding: 14px 14px 8px; display: flex; flex-direction: column; gap: 10px; }
+/* shown when a new reply arrives while the reader is scrolled up */
+#jump-latest { position: absolute; left: 50%; transform: translateX(-50%); z-index: 3; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--accent); font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: 0 3px 10px rgba(20, 40, 80, .18); }
+#jump-latest:hover { background: #eef4ff; }
+#jump-latest[hidden] { display: none; }
+.msg { max-width: 92%; padding: 10px 13px; border-radius: 14px; line-height: 1.55; font-size: 14.5px; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
+.msg.assistant { align-self: stretch; min-width: 0; max-width: 100%; padding: 10px 0; background: none; color: var(--text); border-radius: 0; }
+.msg.error { align-self: stretch; background: #fdecef; color: #8e1d2f; border: 1px solid #f6c5cf; font-size: 14px; }
+.msg.pending { color: var(--muted); font-style: italic; }
+.progress-log { align-self: stretch; display: flex; flex-direction: column; gap: 5px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #f7f9fc; font-size: 13px; color: var(--muted); }
+.progress-step { display: flex; align-items: center; gap: 8px; }
+.progress-step.running { color: var(--text); }
+.progress-mark { flex: none; width: 14px; height: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+.progress-step.done .progress-mark { color: #2f8a4f; }
+.progress-step.warn .progress-mark { color: #b7791f; }
+.progress-step.failed .progress-mark { color: #c0392b; }
+.progress-step.running .progress-mark { border: 2px solid #c9d3e3; border-top-color: var(--accent); border-radius: 50%; width: 10px; height: 10px; animation: progress-spin .9s linear infinite; }
+.progress-label { min-width: 0; }
+.progress-time { margin-left: auto; padding-left: 10px; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.thinking-indicator .progress-time { margin-left: 4px; padding-left: 0; }
+@keyframes progress-spin { to { transform: rotate(360deg); } }
+.delivery-status { display: block; margin-top: 5px; font-size: 12px; opacity: .8; }
+.msg p { margin: 0 0 6px; } .msg p:last-child { margin-bottom: 0; }
+.msg ol, .msg ul { margin: 4px 0 6px; padding-left: 20px; }
+.msg li { margin: 2px 0; }
+.msg .fix { margin-top: 6px; font-size: 12px; color: var(--muted); }
+.md-table-wrap { max-width: 100%; overflow-x: auto; margin: 10px 0 12px; border: 1px solid var(--line); border-radius: 8px; overscroll-behavior-x: contain; }
+.md-table { width: 100%; min-width: 20rem; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.md-table th, .md-table td { min-width: 6rem; padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.md-table th { background: #f5f7fb; font-weight: 700; white-space: nowrap; }
+.md-table strong { white-space: nowrap; }
+.md-table tbody tr:last-child td { border-bottom: 0; }
+.md-table .md-align-left { text-align: left; }
+.md-table .md-align-center { text-align: center; }
+.md-table .md-align-right { text-align: right; }
+.md-table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.msg code { font-family: Consolas, 'SFMono-Regular', monospace; font-size: .9em; background: #eef1f6; border-radius: 4px; padding: 1px 4px; }
+.msg pre { max-width: 100%; overflow-x: auto; margin: 10px 0; padding: 12px; background: #f5f7fb; border: 1px solid var(--line); border-radius: 8px; }
+.msg pre code { background: none; padding: 0; white-space: pre; }
+.badge { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 600; color: #11804a; background: #e4f6ec; border-radius: 999px; padding: 2px 8px; }
+.badge + .badge { margin-left: 6px; }
+/* the message whose drawing is on the canvas, and its bookmark at the edge of the chat */
+.badge.current { color: #fff; background: #2f6fde; }
+.msg.assistant.canvas-source { box-shadow: inset 3px 0 0 #2f6fde; padding-left: 12px; }
+.msg.assistant.canvas-source.flash { animation: canvas-source-flash 1.6s ease-out; }
+@keyframes canvas-source-flash { 0%, 30% { background: #e6efff; } 100% { background: transparent; } }
+#canvas-marks { position: absolute; right: 0; width: 18px; height: 0; z-index: 3; }
+.canvas-mark { position: absolute; right: 0; width: 18px; height: 14px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+/* pointers on the scrollbar track, like search hit marks: earlier drawings grey, the shown one blue */
+.canvas-mark::after { content: ""; position: absolute; right: 1px; top: 2px; width: 15px; height: 10px; background: #a9b3c7; clip-path: polygon(0 50%, 45% 0, 100% 0, 100% 100%, 45% 100%); }
+.canvas-mark.current { z-index: 1; }
+.canvas-mark.current::after { background: #2f6fde; }
+.canvas-mark:hover::after { background: #5b88d8; }
+.canvas-mark.current:hover::after { background: #2f6fde; }
+.canvas-mark .label { display: none; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 3px 8px; border-radius: 10px; background: #2f6fde; color: #fff; font-size: 11.5px; font-weight: 700; box-shadow: 0 1px 4px rgba(20, 40, 90, 0.25); }
+.canvas-mark:hover .label, .canvas-mark:focus-visible .label { display: block; }
+/* a tick the user made: a smaller green pointer (grey when taken back), under the drawings' pointers */
+.canvas-mark.tick::after { top: 3px; width: 11px; height: 8px; background: #2e9d57; }
+.canvas-mark.tick.undone::after { background: #b9bec7; }
+.canvas-mark.tick:hover::after { background: #1f7a41; }
+/* (on the card board the tick pointers are hidden: green tabs on the chat's right edge that nothing on the board or in
+   the chat explains, a tick being shown on its card already; 2026-11-27 night, 준협, 윤준우, the lab) */
+body.card-board .canvas-mark.tick { display: none; }
+.canvas-mark.tick .label { background: #2e9d57; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+.canvas-mark.tick.undone .label { background: #7b8494; }
+.msg.done-note.flash { animation: done-note-flash 1.6s ease-out; }
+@keyframes done-note-flash { 0%, 30% { background: #bfe8cb; } 100% { background: #eef7ef; } }
+/* a change whose drawing can be opened on the canvas */
+button.badge.version { border: 0; font-family: inherit; cursor: pointer; }
+button.badge.version:hover { background: #cdeedb; }
+/* shown while an earlier drawing is on the canvas */
+#version-banner { align-self: center; display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border-radius: 999px; background: #fff4d6; color: #6a4a07; font-size: 13px; font-weight: 600; }
+#version-banner[hidden] { display: none; }
+#version-latest { border: 0; border-radius: 999px; padding: 4px 10px; background: #2f6fde; color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .msg.assistant.canvas-source.flash { animation: none; } }
+/* the drawing in progress, pinned above the chat input while its record in the chat is out of sight */
+#drawing-bar { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 12px; padding: 8px 10px 8px 12px; border: 1px solid #cfdcf3; border-bottom: 0; border-radius: 10px 10px 0 0; background: #f2f6fd; font-size: 13px; color: var(--text); }
+#drawing-bar[hidden] { display: none; }
+.drawing-spin { flex: none; width: 10px; height: 10px; border: 2px solid #c9d3e3; border-top-color: var(--accent); border-radius: 50%; animation: progress-spin .9s linear infinite; }
+.drawing-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.drawing-label:hover { text-decoration: underline; }
+.drawing-time { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+#drawing-stop { flex: none; border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 14px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+#drawing-stop:hover { color: var(--danger); border-color: #f0b8c2; }
+#drawing-stop:disabled { opacity: .6; cursor: default; }
+#composer { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+.composer-row { display: flex; gap: 8px; align-items: flex-end; width: 100%; }
+#chat-references, .message-references { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+.reference-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; border: 1px solid #cbdcf8; background: var(--accent-soft); color: var(--ink); border-radius: 8px; padding: 5px 8px; font-size: 12.5px; line-height: 1.4; text-align: left; }
+.reference-chip .reference-name { min-width: 0; overflow-wrap: anywhere; }
+.reference-kind { flex: none; color: var(--accent); font-weight: 700; }
+.reference-remove { flex: none; color: var(--muted); font-size: 16px; }
+.message-references { margin-bottom: 7px; white-space: normal; }
+.msg.user .reference-chip { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.4); color: #fff; }
+.msg.user .reference-kind { color: #fff; }
+#input { flex: 1; resize: none; font: inherit; font-size: 14.5px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); max-height: min(240px, 40vh); line-height: 1.45; overflow-y: hidden; }
+#input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+#send { border: 0; background: var(--accent); color: #fff; font-weight: 600; padding: 10px 14px; border-radius: 10px; }
+#send:disabled { opacity: .5; cursor: default; }
+/* while Claude answers and the box is empty, the send button stops the answer */
+#send.stop { background: #fff; color: #c0392b; border: 1px solid #e3a9a2; }
+#send.stop:hover { background: #fdecef; }
+
+#divider { width: 6px; margin-left: -3px; margin-right: -3px; cursor: col-resize; z-index: 5; }
+#divider:hover, #divider:focus { background: rgba(47, 111, 224, .25); outline: none; }
+
+/* board */
+#board { flex: 1; position: relative; overflow: hidden; background: var(--bg); }
+#canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; user-select: none; }
+#canvas.panning { cursor: grabbing; }
+#canvas text { font-family: 'Pretendard Variable', Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; }
+#canvas .page { filter: drop-shadow(0 2px 10px rgba(20, 30, 50, .08)); }
+#canvas .el:hover > :first-child { filter: drop-shadow(0 0 4px rgba(47, 111, 224, .55)); }
+#zoom { position: absolute; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 4px; box-shadow: 0 2px 8px rgba(20, 30, 50, .06); }
+#zoom button { border: 0; background: none; min-width: 30px; height: 28px; border-radius: 6px; color: var(--ink); font-size: 15px; }
+#zoom button:hover { background: var(--accent-soft); }
+#zoom-level { min-width: 46px; text-align: center; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* settings */
+dialog { border: 0; border-radius: 14px; padding: 0; width: min(440px, 92vw); box-shadow: 0 20px 60px rgba(20, 30, 50, .25); }
+dialog::backdrop { background: rgba(20, 30, 50, .35); }
+#settings-form { padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+#settings-form h2 { margin: 0 0 4px; font-size: 19px; color: var(--ink); }
+#settings-form label { display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 600; color: var(--ink); }
+#settings-form input, #settings-form select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.hint { margin: -4px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.err { margin: 0; color: var(--danger); font-size: 13px; min-height: 1em; }
+.row { display: flex; gap: 8px; align-items: center; }
+.grow { flex: 1; }
+#settings-form button { border: 0; padding: 9px 14px; border-radius: 8px; font-weight: 600; background: var(--accent); color: #fff; }
+#settings-form button.ghost { background: #eef1f6; color: var(--ink); }
+[hidden] { display: none !important; }
+
+/* nodes: drag to move, click for actions */
+#raster-viewport { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+#raster-viewport.panning { cursor: grabbing; }
+#raster-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#diagram-image { display: block; max-width: none; user-select: none; }
+/* the app's own drawing of the sketch, laid exactly over it (same pixel coordinates) */
+#scene-layer { position: absolute; left: 0; top: 0; pointer-events: none; font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+#scene-layer svg { display: block; width: 100%; height: 100%; }
+.sketch-scene { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+.sc-box { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.25; gap: 2px; padding: 2px 6px; box-sizing: border-box; overflow: hidden; }
+.sc-box.region { justify-content: flex-start; align-items: flex-start; text-align: left; padding: 8px 12px; }
+.sc-box.label { padding: 0; }
+.sc-box.fit { padding: 0; gap: 0; line-height: 1.22; letter-spacing: -0.03em; }
+.sc-t { word-break: keep-all; }
+/* the overview's numbered regions open their detail sheets */
+#sheet-regions { position: absolute; inset: 0; pointer-events: none; }
+/* each lab member's own face laid over the face circles the image model drew (positions found per image) */
+#face-patches { position: absolute; inset: 0; pointer-events: none; }
+.face-patch { position: absolute; border-radius: 50%; object-fit: cover; box-sizing: border-box; border: calc(2px * var(--inv, 1)) solid #fff; box-shadow: 0 0 0 calc(1px * var(--inv, 1)) rgba(0, 0, 0, .12); background: #fff; }
+/* a key-schedule day on a drawing: its steps stay clear, the rest fades */
+#raster-focus { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.sheet-region { position: absolute; pointer-events: auto; padding: 0; margin: 0; background: transparent; border: calc(3px * var(--inv, 1)) dashed rgba(47, 111, 224, .5); border-radius: calc(12px * var(--inv, 1)); cursor: zoom-in; transition: background .15s, border-color .15s; }
+.sheet-region:hover, .sheet-region:focus-visible { background: rgba(47, 111, 224, .08); border-style: solid; border-color: var(--accent); outline: none; }
+.sheet-region .open { position: absolute; right: calc(8px * var(--inv, 1)); top: calc(8px * var(--inv, 1)); padding: 6px 12px; border-radius: 16px; background: var(--accent); color: #fff; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; opacity: 0; transform: scale(var(--inv, 1)); transform-origin: top right; transition: opacity .15s; pointer-events: none; }
+.sheet-region:hover .open, .sheet-region:focus-visible .open { opacity: 1; }
+#raster-viewport.panning .sheet-region { cursor: grabbing; }
+/* items of a drawing (boxes found by the layout locator): a click adds the item to the chat as a reference */
+#node-hits { position: absolute; inset: 0; pointer-events: none; }
+/* blanks for missing information, drawn by the app on their item; they keep their screen size at any zoom */
+#gap-marks { position: absolute; inset: 0; pointer-events: none; }
+/* 2026-11-08, 동혁: the marks made the drawing busy (a sketch looked cleaner), so they show only for the item
+   pointed at or selected; the drawing keeps its own look (a card still to be confirmed is drawn dashed) */
+.gap-mark { position: absolute; box-sizing: border-box; border: calc(2.5px * var(--inv, 1)) dashed #e0892b; border-radius: calc(10px * var(--inv, 1)); opacity: 0; transition: opacity .12s; }
+.gap-mark.show { opacity: 1; }
+/* the app's drawing: what is still to be filled in turns orange while its item is pointed at or picked */
+#scene-layer .sc-un.hot { stroke: #d98a3a; }
+.node-hit.un-hot:not(.selected):hover { outline: none; }
+#scene-layer .sc-un-q.hot { fill: #d98a3a; }
+#scene-layer .sc-un-tag.hot { visibility: visible; }
+/* the delay's streams: one shows; pointing at or picking another late card shows its stream instead */
+/* folded until its late card is picked; then it unfolds from that card (fades in and opens out) */
+#scene-layer .sc-delay-band, #scene-layer .sc-delay-tags { display: inline; opacity: 0; visibility: hidden; transform: scale(.94); transform-box: view-box; transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s; pointer-events: none; }
+#scene-layer .sc-delay-band.pick, #scene-layer .sc-delay-tags.pick { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease; }
+/* the same over a drawing the image model drew (2026-11-13): the stream is multiplied into the picture, so its
+   lines stay dark under it; the "영향" tag keeps its screen size at any zoom, like the other tags */
+#delay-layer { position: absolute; inset: 0; pointer-events: none; }
+#link-layer { position: absolute; inset: 0; pointer-events: none; }
+#link-layer svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+/* a line the app drew can be picked, like a card: a wide clear stroke over it takes the pointer; picked, the line
+   turns the cards' selection blue (2026-11-15, 동혁) */
+#link-layer .pl-hit { pointer-events: stroke; cursor: pointer; }
+#link-layer .pl-hit:hover { stroke: rgba(47, 111, 224, .18); }
+#link-layer path.selected[fill="none"] { stroke: #2f6fe0; stroke-width: 6; }
+#link-layer path.selected:not([fill="none"]):not(.pl-hit) { fill: #2f6fe0; }
+#patch-layer { position: absolute; inset: 0; pointer-events: none; }
+#patch-layer div { position: absolute; background-repeat: no-repeat; background-color: #fff; transition: opacity 700ms ease 150ms; }
+#delay-layer .delay-band { position: absolute; left: 0; top: 0; width: 100%; height: 100%; mix-blend-mode: multiply; opacity: 0; visibility: hidden; transform: scale(.94); transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s; }
+#delay-layer .delay-band.pick { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease; }
+.delay-anchor { position: absolute; width: 0; height: 0; transform: scale(var(--inv, 1)); transform-origin: 0 0; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; }
+.delay-anchor.pick { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+.delay-chip { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); padding: 0 6px; border: 1.5px solid #e8806f; border-radius: 999px; background: #fff; color: #b5401c; font-size: 10px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
+#scene-layer .sc-un-pill.hot { border-color: #d98a3a !important; color: #97520f !important; }
+/* the blanks of an item ("기한: ?", "담당자: ?") as small tags across the card's top border, near its right
+   corner (2026-11-11, 동혁): off the card's words, clear of the done tick (top left corner), the D-day badge
+   (bottom right corner) and the change tags (bottom border). The anchor is the card's top right corner and keeps
+   the tags at their screen size at any zoom. */
+/* over the items' rings (a picked item, the item to do now), so a tag is not crossed out by them (2026-11-13: a
+   late item is often the one to do now, and its "N일 늦음" was hidden under its ring) */
+/* The blanks and owners on the cards (기한: ?, 담당: 나) say what the card holds, as its words do: they are sized by
+   the picture (--pic, set with the picture: about the size of the words on its cards) and grow and shrink with it
+   as the user zooms (2026-11-14, 동혁). The marks about the state of the work (늦음, 새로/바뀜, 1 지금/2 다음, the done
+   stamp), the rings and the tick button keep their size on the screen (--inv), so they read at any zoom (동혁: "빈칸
+   꼬리표나 담당 꼬리표 말고는, 다 다이어그램 비율과 관련 없이 크기가 고정된 형태여야 해"). */
+.gap-anchor { position: absolute; width: 0; height: 0; transform: scale(var(--pic, 1)); transform-origin: 0 0; pointer-events: none; z-index: 1; }
+.gap-chips { position: absolute; right: 12px; top: 0; display: flex; align-items: flex-end; gap: 3px; white-space: nowrap; transform: translateY(calc(-100% + 3px)); }
+/* under the card's bottom border, right of center, when a face stands right above the card */
+.gap-anchor.under .gap-chips { transform: translateY(-3px); }
+/* wider than the card: centred on it (2026-11-16: set at its right end they hung over the face just left of it) */
+.gap-anchor.center .gap-chips { right: auto; left: 0; transform: translate(-50%, calc(-100% + 3px)); }
+.gap-anchor.center.under .gap-chips { transform: translate(-50%, -3px); }
+.gap-chip { display: inline-flex; align-items: center; padding: 0 5px; border: 1px dashed #e0892b; border-radius: 999px; background: #fff8ef; color: #8a4b0b; font-size: 10px; font-weight: 600; line-height: 1.45; box-shadow: 0 0 0 1.5px #fff; }
+/* a tag that is known (담당: 나): plain, so only what is still open stands out */
+/* the late tag, in the same row as the blanks and owners, keeps its screen size: zoom (unlike a transform) changes its
+   room in the row too */
+.gap-chip.late { zoom: calc(var(--inv, 1) / var(--pic, 1)); }
+.gap-chip.known { border: 1px solid #9aa3b5; background: #ffffff; color: #374151; }
+/* a late piece of work, in the app drawing's late color (DELAY_FLOW.cause) */
+.gap-chip.late { border: 1px solid #e8590c; background: #e8590c; color: #fff; }
+.gap-mark .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.node-hit { position: absolute; pointer-events: auto; padding: 0; margin: 0; background: transparent; border: calc(3px * var(--inv, 1)) solid transparent; border-radius: calc(10px * var(--inv, 1)); cursor: pointer; transition: background .12s, border-color .12s; }
+/* hover and the picked item are a ring outside the card, like the key schedule's highlight, with a white gap
+   between: a tint on the card was lost on the deep blue card of the item to do now (2026-11-08, 동혁) */
+.node-hit:hover, .node-hit:focus-visible { outline: calc(3px * var(--inv, 1)) solid rgba(47, 111, 224, .5); outline-offset: calc(5px * var(--inv, 1)); }
+.node-hit.selected { outline: calc(4px * var(--inv, 1)) solid var(--accent); outline-offset: calc(6px * var(--inv, 1)); box-shadow: 0 0 0 calc(6px * var(--inv, 1)) #fff; }
+#raster-viewport.panning .node-hit { cursor: grabbing; }
+/* the tick that marks an item done: faint until the item is pointed at or selected, green once done */
+.node-hit.done { background: rgba(110, 118, 135, .14); }
+.done-toggle { position: absolute; pointer-events: auto; width: 26px; height: 26px; padding: 0; margin: 0; border-radius: 50%; border: 2px solid #6b7385; background: #fff; color: #6b7385; font-size: 15px; font-weight: 800; line-height: 22px; text-align: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); opacity: 0; transform: translate(-35%, -35%) scale(var(--inv, 1)); transform-origin: center; transition: opacity .12s, background .12s; }
+/* a done item's tick stays on a drawing the app does not redraw; the app's own drawing marks it done itself */
+.node-hit:hover + .done-toggle, .node-hit:focus-visible + .done-toggle, .node-hit.selected + .done-toggle, .done-toggle:hover, .done-toggle:focus-visible, #node-hits:not(.clean) .done-toggle.on { opacity: 1; }
+.done-toggle:hover { background: #eceef2; }
+/* over a changed item's "바뀜"/"새로" tag, which the app's drawing draws on the card's bottom border: pressing confirms */
+.change-hit { position: absolute; pointer-events: auto; padding: 0; margin: 0; background: transparent; border: none; border-radius: 999px; cursor: pointer; z-index: 2; }
+/* on a drawing the image model drew: the mark itself, in the card's top right corner, at the picture's size like
+   the 기한/담당 tags */
+.change-anchor { position: absolute; width: 0; height: 0; transform: scale(var(--pic, 1)); transform-origin: 0 0; pointer-events: none; z-index: 2; }
+/* the same look as the tag the app's drawing draws (CHANGE_LOOK.tag) */
+/* a blue dot in the card's top right corner (filled: new, a ring: changed; CHANGE_LOOK.dot), which opens into its
+   word under the pointer: the tag with the word always on it covered the lines and cards under the card (2026-11-15, 동혁) */
+.change-hit.change-chip { position: absolute; left: 0; top: 0; transform: translate(-70%, -30%); pointer-events: auto; box-sizing: border-box; width: 12px; height: 12px; padding: 0; border: 3px solid var(--accent); border-radius: 999px; background: #fff; color: #fff; font: 700 10px/1.4 inherit; white-space: nowrap; box-shadow: 0 0 0 1.5px #fff; }
+.change-hit.change-chip.new { background: var(--accent); }
+.change-hit.change-chip span { display: none; }
+.change-hit.change-chip:hover, .change-hit.change-chip:focus-visible { width: auto; height: auto; padding: 0 7px; border-width: 1px; background: var(--accent); outline: none; }
+.change-hit.change-chip:hover span, .change-hit.change-chip:focus-visible span { display: inline; }
+/* what a changed item said before, inside the card along its bottom border: gray and struck through, at the picture's
+   size, on the card's own color (set by the page), one line */
+.change-was { position: absolute; height: 0; pointer-events: none; z-index: 1; }
+.change-was > span { position: absolute; left: 7%; right: 7%; bottom: calc(2px * var(--pic, 1)); padding: 0 calc(3px * var(--pic, 1)); border-radius: calc(3px * var(--pic, 1)); color: #7d8799; font-size: calc(9px * var(--pic, 1)); font-weight: 500; line-height: 1.15; text-align: center; text-decoration: line-through; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* in full, on as many lines as it takes, while the card is pointed at or picked: it starts on its own line and grows
+   down out of the card, so the card's words now stay readable beside what they were (growing up, it covered them) */
+.change-was.open { z-index: 3; }
+.change-was.open > span { bottom: auto; top: calc(-12.4px * var(--pic, 1)); white-space: normal; overflow: visible; word-break: keep-all; overflow-wrap: anywhere; padding-bottom: calc(2px * var(--pic, 1)); box-shadow: 0 calc(1px * var(--pic, 1)) calc(4px * var(--pic, 1)) rgba(40, 50, 80, .22); }
+/* the summary over the drawing: what the dots mean, how many there are, and one button to confirm them all */
+#change-bar { align-self: center; display: flex; align-items: center; gap: 10px; padding: 3px 4px 3px 12px; border-radius: 999px; background: #f1f2f6; color: #4a5262; font-size: 13px; font-weight: 600; white-space: nowrap; }
+#change-bar[hidden] { display: none; }
+#change-bar .cb-count { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+#change-bar .cb-count i { box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; border: 2.5px solid var(--accent); background: #fff; }
+#change-bar .cb-count.new i { background: var(--accent); }
+#change-all { border: 1px solid #c9ced8; background: #fff; color: #2e3440; border-radius: 999px; padding: 3px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+#change-all:hover, #change-all:focus-visible { background: #4a5262; border-color: #4a5262; color: #fff; }
+.change-hit:hover, .change-hit:focus-visible { background: rgba(255, 255, 255, .25); outline: calc(2px * var(--inv, 1)) solid #4a5262; outline-offset: calc(2px * var(--inv, 1)); }
+.done-toggle.on { background: #6b7385; color: #fff; }
+.done-toggle.on:hover { background: #575e6e; }
+/* a done bundle card: one mark for the card; each line's own tick only when that line is pointed at */
+#node-hits .node-hit:not(:hover):not(.selected):not(:focus-visible) + .done-toggle.folded:not(:hover):not(:focus-visible) { opacity: 0; }
+.done-mark { position: absolute; z-index: 2; pointer-events: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #6b7385; background: #6b7385; color: #fff; font-size: 15px; font-weight: 800; line-height: 22px; text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); transform: translate(-35%, -35%) scale(var(--inv, 1)); transform-origin: center; }
+/* The date stamp sits in FRONT of the tick, at its exact centre, not above the card.
+   Match the tick's 26px box and transform origin so they stay aligned at every zoom level. */
+.done-stamp { position: absolute; z-index: 2; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; border: 1.2px solid #d23c3c; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6), inset 0 0 0 1.7px #d23c3c; background: rgba(255, 255, 255, .6); opacity: .75; color: #c62f2f; font-size: 7px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; transform: translate(-35%, -35%) rotate(-12deg) scale(var(--inv, 1)); transform-origin: center; }
+.done-stamp b { font-size: 8.5px; font-weight: 900; }
+/* a stamped item: the stamp alone (no tick under it); pointed at, a ring and a note say another press undoes it */
+.done-toggle.stamped, .done-toggle.stamped:hover { color: transparent; background: transparent; border-color: transparent; box-shadow: none; }
+.done-toggle.stamped:hover, .done-toggle.stamped:focus-visible { border-color: rgba(210, 60, 60, .55); border-style: dashed; }
+.done-toggle.stamped:hover::after, .done-toggle.stamped:focus-visible::after { content: '다시 누르면 완료 해제'; position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px); white-space: nowrap; background: #1f2633; color: #fff; font-size: 11px; font-weight: 600; line-height: 1.4; padding: 2px 7px; border-radius: 5px; pointer-events: none; z-index: 3; }
+#canvas .el[data-node] { cursor: grab; }
+#canvas .el[data-kind="link"], #canvas .el[data-kind="link-label"] { cursor: pointer; }
+#canvas.dragging, #canvas.dragging .el[data-node] { cursor: grabbing; }
+#canvas .el.selected { filter: drop-shadow(0 0 6px rgba(47, 111, 224, .65)); }
+#canvas .el[data-kind="link"].selected .link-line { stroke: var(--accent); stroke-width: 5; }
+#canvas .el[data-kind="link"].selected path[fill]:not([fill="none"]) { fill: var(--accent); }
+#canvas .el[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+
+/* screen overlays: plan title on top, key schedule at the bottom of the board */
+#plan-head { position: absolute; left: 0; right: 0; top: 0; z-index: 4; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); padding: 12px 18px 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; }
+#plan-title { margin: 0; font-size: 24px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+/* the board's day beside the title (2026-11-27): one quiet word, "11/27(금)"; the arrows only on this Mac (development) */
+#plan-day { display: inline-flex; align-items: center; gap: 2px; margin-left: -10px; font-size: 17px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+#plan-day .day-step { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); font: 600 20px/1 system-ui, sans-serif; cursor: pointer; }
+#plan-day .day-step:hover { background: rgba(0, 0, 0, .06); color: var(--ink); }
+#plan-day .day-step:disabled { opacity: .4; cursor: default; }
+#plan-subtitle { margin: 0; flex-basis: 100%; order: 2; font-size: 13px; opacity: .75; }
+#diagram-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+#diagram-actions .share-btn { margin-left: 0; }
+#sheet-tabs { flex-basis: 100%; order: 3; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.sheet-tab { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 18px; background: #fff; color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.sheet-tab .period { font-weight: 500; font-size: 12px; color: var(--muted); }
+.sheet-tab:hover { border-color: #9db8e6; }
+.sheet-tab.active { border-color: var(--accent); background: #eef4ff; color: var(--accent); }
+.sheet-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.reference-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 20px; color: var(--muted); background: white; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.reference-toggle[aria-checked="true"] { border-color: var(--accent); color: var(--accent); background: #eef4ff; }
+.switch-track { width: 26px; height: 15px; border-radius: 10px; background: #c5cbd5; position: relative; }
+.switch-track::after { content: ''; position: absolute; width: 11px; height: 11px; left: 2px; top: 2px; border-radius: 50%; background: white; transition: transform .15s; }
+.reference-toggle[aria-checked="true"] .switch-track { background: var(--accent); }
+.reference-toggle[aria-checked="true"] .switch-track::after { transform: translateX(11px); }
+.reference-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.reference-toggle:disabled { cursor: wait; opacity: .6; }
+#plan-schedule { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: rgba(255,255,255,.97); border-top: 1px solid var(--line); padding: 8px 12px 10px; }
+.ps-head { font-size: 14px; font-weight: 800; color: var(--ink); margin: 0 4px 6px; }
+/* the key schedule always spans the board's width: no scrolling, the cells share the width */
+.ps-days { display: flex; gap: 6px; overflow: hidden; padding-bottom: 2px; }
+.ps-day { flex: 1 1 0; min-width: 0; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 0; cursor: pointer; font: inherit; color: var(--text); display: flex; flex-direction: column; }
+.ps-day:hover { border-color: #9db8e6; }
+.ps-day.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(47,111,224,.25); }
+.ps-day .d { background: #e4effd; border-radius: 9px 9px 0 0; padding: 5px 4px; font-weight: 800; font-size: 13px; color: var(--ink); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.ps-day .t { padding: 6px 8px 8px; font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; word-break: keep-all; }
+.ps-day.goal { border-color: #e8334f; }
+.ps-day.goal .d { background: #fde3e8; color: #e8334f; }
+.ps-day.done .t { color: var(--muted); }
+/* "오늘": the items near or past their date; orange while one is due today or late */
+.ps-day.today { flex: 0 0 auto; min-width: 104px; border-color: #f2c79c; }
+.ps-day.today .d { background: #fff0e0; color: #8a3f00; }
+.ps-day.today.alarm { border-color: #d95c00; }
+.ps-day.today.alarm .d { background: #d95c00; color: #fff; }
+.ps-day.phase .d { background: #dde7f7; }
+/* the to-do list: the unfinished work in the order to do it (the first is what to do now) */
+.ps-todo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ps-col-head { font-size: 13px; font-weight: 800; color: var(--ink); margin: 0 2px 3px; }
+.ps-col-head span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.ps-more { font-size: 11.5px; color: var(--muted); margin: 1px 4px 0; }
+/* the schedule: equal stretches of time from this week on, each with what is due in it */
+.ps-cal { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.ps-cells { display: flex; gap: 6px; flex: 1 1 auto; min-height: 0; }
+/* a stretch's items scroll inside its cell, which keeps the height the to-do list gives the row */
+.ps-day.period { min-height: 0; }
+.ps-day.period .t { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+/* scrolled by wheel or touch, with no bar: the cells are narrow (2026-11-15, 동혁) */
+.ps-day.period .t { scrollbar-width: none; }
+.ps-day.period .t::-webkit-scrollbar { display: none; }
+.ps-day.now { border-color: #9db8e6; }
+.ps-day.now .d { background: #2f6fe0; color: #fff; }
+/* one color for the whole schedule: blue (2026-11-15, 동혁); 지난 일 is only narrower, the goal not red */
+.ps-day.period { cursor: default; }
+.ps-day.period.goal { border-color: var(--line); }
+.ps-day.period.goal .d { background: #e4effd; color: var(--ink); }
+.ps-day.late { flex: 0 0 auto; min-width: 120px; }
+.ps-day-h { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: center; }
+.ps-day-h .d { display: block; }
+.ps-day-h.active .d { box-shadow: inset 0 0 0 2px var(--accent); }
+.ps-day .items { display: flex; flex-direction: column; gap: 2px; }
+.ps-item { display: flex; gap: 3px; align-items: baseline; width: 100%; min-width: 0; padding: 2px 5px; border: 1px solid transparent; border-radius: 6px; background: none; font: inherit; font-size: 12.5px; color: var(--text); text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ps-item:hover { border-color: #9db8e6; background: #f2f6ff; }
+.ps-item.active { border-color: var(--accent); background: #e4effd; }
+.ps-item .nm { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ps-item .dt { flex: 0 0 auto; margin-left: auto; padding-left: 4px; color: var(--muted); font-size: 11.5px; } /* dates in one column at the right (2026-11-15, 동혁) */
+.ps-item.done { color: var(--muted); text-decoration: line-through; }
+.ps-day .it.more, .ps-day .none { color: var(--muted); font-size: 11.5px; }
+.ps-task { display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0; padding: 3px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; font-size: 12.5px; color: var(--text); cursor: pointer; text-align: left; }
+/* why the item stands where it does (뒤에 2개, 이서연 기다림): small, under its name */
+.ps-task .n .why { display: block; font-size: 10.5px; font-weight: 500; color: #6b7385; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ps-task:hover { border-color: #9db8e6; }
+.ps-task.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(47,111,224,.25); }
+.ps-task i { flex: 0 0 auto; width: 17px; height: 17px; border-radius: 50%; background: #e4e8f0; color: var(--ink); font-style: normal; font-weight: 800; font-size: 10.5px; line-height: 17px; text-align: center; }
+.ps-task .n { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ps-task .due { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.ps-task.first { border-color: #2f6fe0; background: #f2f6ff; }
+.ps-task.first i { background: #2f6fe0; color: #fff; }
+.ps-task.first .n { font-weight: 800; color: var(--ink); }
+.ps-task.soon .due { color: #b45f06; }
+.ps-task.dday .due { color: #d95c00; }
+.ps-task.late .due { color: #d0342c; }
+.ps-day.phase .t b { font-size: 13px; color: var(--ink); }
+.ps-day .t { display: flex; flex-direction: column; gap: 4px; }
+.ps-day .t .body { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* the diagram's step numbers, same navy circles, in their own row under the text */
+.ps-day .nums { display: flex; flex-wrap: wrap; gap: 2px; }
+.ps-day .num { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #1f3c66; color: #fff; font-family: inherit; font-weight: 800; font-size: 10.5px; line-height: 1; font-style: normal; }
+.ps-day.done .num { opacity: .42; }
+/* highlight from the schedule */
+#canvas.focusing .el[data-node], #canvas.focusing .el[data-kind="link"], #canvas.focusing .el[data-kind="link-label"] { transition: opacity .25s; }
+#canvas.focusing .el.dim { opacity: .18; }
+#canvas.focusing .el.hl > :first-child { filter: drop-shadow(0 0 7px rgba(47, 111, 224, .8)); }
+
+/* "한눈에 보기" switch at the right of the title bar */
+.share-btn { margin-left: auto; align-self: center; font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); background: #fff; border: 1px solid var(--accent); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.share-btn:disabled { opacity: .6; cursor: default; }
+.share-note { align-self: center; font-size: 12.5px; color: var(--muted); user-select: all; }
+/* finished nodes and links are faint; highlighting from the schedule brings them back */
+#canvas.focusing .el.hl { opacity: 1; }
+
+/* numbered answers under the assistant's question */
+.choices { align-self: flex-start; width: min(92%, 380px); display: flex; flex-direction: column; gap: 6px; margin-top: -4px; }
+.ch-hint { font-size: 12px; color: var(--muted); margin: 0 2px; }
+.choices .ch { display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 10px; color: var(--ink); font-size: 14px; }
+.choices.active .ch:hover { border-color: var(--accent); background: var(--accent-soft); }
+.choices .ch:disabled { cursor: default; color: var(--muted); background: #fafbfc; }
+.choices .ch.picked { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
+.choices .ch.on { border-color: var(--accent); background: var(--accent-soft); }
+.ch-k { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #eef1f6; color: var(--ink); font-size: 12.5px; font-weight: 800; }
+.choices .ch.on .ch-k, .choices .ch.picked .ch-k { background: var(--accent); color: #fff; }
+.ch-other { display: flex; align-items: center; gap: 8px; border: 1px dashed #c9d2df; border-radius: 10px; padding: 5px 6px 5px 10px; background: #fff; }
+.ch-other input { flex: 1; min-width: 0; border: 0; font: inherit; font-size: 14px; color: var(--ink); outline: none; padding: 4px 0; }
+.ch-other button, .ch-send { border: 0; background: var(--accent); color: #fff; font-weight: 600; font-size: 13px; padding: 6px 10px; border-radius: 8px; }
+.ch-send { align-self: flex-start; }
+.ch-send:disabled { opacity: .45; cursor: default; }
+#zoom #reset-layout, #zoom #zoom-fit, #zoom #sketch-toggle, #zoom #icon-toggle, #zoom #print-toggle, #zoom #projector-toggle { padding: 0 8px; }
+/* a change proposed by the AI, waiting for the user's confirmation */
+#canvas .page.band { filter: drop-shadow(0 2px 10px rgba(20, 30, 50, .08)); }
+/* demo only: the next scripted message waits in the chat box as grey text (Tab completes it) */
+#input.demo-ghost::placeholder { color: #a3acba; }
+.day-divider { display: flex; align-items: center; gap: 10px; margin: 6px 0; color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.day-divider::before, .day-divider::after { content: ''; flex: 1; border-top: 2px dashed #c9d2df; }
+
+/* a check-in the AI started: the message shows its items on the board when clicked */
+.msg.assistant.checkin { cursor: pointer; border-left: 3px solid var(--accent); padding-left: 10px; border-radius: 4px; transition: background .12s; }
+.msg.assistant.checkin:hover, .msg.assistant.checkin:focus-visible { background: rgba(47, 111, 224, .06); outline: none; }
+.msg.assistant.checkin.active { background: rgba(47, 111, 224, .1); }
+.badge.checkin-badge { background: var(--accent-soft, #e8f0fd); color: var(--accent); }
+
+/* browser notifications for this tab (on in this browser only) */
+.notify-btn { margin-left: auto; margin-right: 6px; color: var(--muted, #667); border-color: var(--line, #d5dbe5); }
+.notify-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.notify-btn + .share-btn { margin-left: 0; }
+
+/* local files attached to a message (development copy on this Mac) */
+#chat.file-drop::after { content: '여기에 놓으면 파일을 첨부해요'; position: absolute; inset: 8px; z-index: 50; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--accent); border-radius: 12px; background: color-mix(in srgb, var(--panel) 85%, transparent); color: var(--accent); font-weight: 600; pointer-events: none; }
+#chat-files { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.file-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; border: 1px solid var(--line, #d5dbe5); background: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12.5px; cursor: pointer; }
+.file-chip .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.file-chip.uploading { opacity: .6; cursor: progress; }
+.file-chip.failed { border-color: #d33; color: #b22; }
+/* what the AI thought on the way: faint, three lines until clicked */
+.msg.thought { align-self: stretch; max-width: 100%; padding: 2px 0 2px 10px; border-left: 2px solid var(--line); background: none; border-radius: 0; color: var(--muted); font-size: 13px; line-height: 1.5; white-space: pre-wrap; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.msg.thought.open { display: block; -webkit-line-clamp: unset; }
+.thought-label { font-size: 11px; font-weight: 700; margin-right: 6px; }
+/* a line for an item the user ticked done on the diagram */
+.msg.done-note { align-self: center; max-width: 90%; padding: 3px 12px; border-radius: 999px; background: #eef7ef; color: #3d7a4d; font-size: 12.5px; }
+.msg.done-note.undone { background: #f2f2f2; color: #666; }
+/* the work the plan agent filled in on its own: one quiet line, left aligned with the replies (2026-11-27) */
+.msg.filled-note { align-self: flex-start; max-width: 92%; padding: 6px 12px; border-radius: 10px; background: #EEF3FB; color: #3B4A63; font-size: 13.5px; line-height: 1.5; }
+.msg.done-note p { margin: 0; }
+/* the app's clock moved on the dashboard (development) */
+#clock-badge { flex: none; padding: 3px 8px; border-radius: 999px; background: #fff3d6; color: #8a5a00; border: 1px solid #f0d28a; font-size: 12px; font-weight: 600; white-space: nowrap; }
+#clock-badge[hidden] { display: none; }
+/* an item near its date (D-3 to D-Day) or past it, on a drawing the app does not redraw itself: a ring outside
+   the item and a large badge on its bottom right corner, in the colors of the app's drawing (deeper as the date comes) */
+.node-hit.urgent { outline: calc(var(--u-width, 0px) * var(--inv, 1)) solid var(--u-stroke, transparent); outline-offset: calc(6px * var(--inv, 1)); border-radius: calc(10px * var(--inv, 1)); }
+.urgent-badge { position: absolute; right: 0; bottom: 0; padding: 0 6px; border-radius: 999px; background: var(--u-fill); color: var(--u-ink); border: 1px solid var(--u-edge); font-size: 10px; font-weight: 700; line-height: 1.5; white-space: nowrap; transform: translate(45%, 75%) scale(var(--inv, 1)); transform-origin: center; pointer-events: none; }
+/* the board's stage beside its title */
+/* the board's header keeps only the title (2026-11-15, 동혁: the 참고 이미지, 알림 켜기 and 공유 링크 buttons went) */
+#reference-toggle, #notify-btn, #share-btn { display: none !important; }
+
+/* ---------- the card board (AIPLAN_CARD_BOARD=1, 2026-11-25 design workshop) ----------
+   One object, varied where the meaning differs (2026-11-26 evening, docs/디자인시스템_종마다_다른_물건.md; the user:
+   "전체적으로 카드 디자인 좀 너무 난잡해보여 ... 애플 디자인 가이드 생각하면서 다시 만들어봐": the goal's pennant was
+   tacky and the calendar tile looked like another program's). In the spirit of Apple's guidelines: hierarchy (the
+   title first, one secondary line), harmony (one material, concentric radii, an 8px grid), consistency (every kind the
+   same card with a leading slot that says what it is: a round checkbox, a calendar leaf, a page, a flag) and restraint
+   (greys from a label, secondary and tertiary scale; colour only for state: red for late, blue for what is picked and
+   what it touches, pink for new; the goal's warm surface, orange bar and flag and the notes' sand are materials). The
+   leading slots stay apart in a squint and in grey (2026-11-26 night, 2026-11-27): a hollow ring, a grey leaf with a dark
+   date, a solid page (dark once made), a lifted card with a dark bar down its leading edge. A note (memo, board note,
+   reference) is one sand note on its card's
+   corner. No purple (태규).
+   Two modes: the screen (default) and the paper figure (html[data-board-mode="print"]): white, no shadows, no dot grid,
+   ink edges, the same objects. */
+:root {
+  /* colour. Words on white: label 16:1, secondary 6.4:1, tertiary 5.3:1 (4.6:1 on the tinted tiles and tags; it was
+     #737983, 4.6:1 on white and under 4.5 on a tint: 2026-11-27 night, the judges R10); the leading slots' grey 3.2:1 (a mark) */
+  --cb-ink: #1C1F26; --cb-ink-2: #5A606B; --cb-ink-3: #666C76; --cb-glyph: #8A9099; --cb-line: #2A2F3A;
+  --cb-paper: #FFFFFF; --cb-bg: #F2F2EF; --cb-dot: #DBDAD4;
+  /* a person's line, who takes part: 2.5px with round ends and a dot on its card's side (2026-11-27, the user: "사람한테
+     나가는 선이 너무 얇아"; 1.5px at the app's 60-70% zoom was a faint 1px grey) */
+  --cb-assign: #737983; --cb-assign-w: 2px;
+  /* hairlines: a card's edge, a hairline inside a card; the soft fill of a tag; a 일정's calendar leaf and its weekday
+     strip; a 결과물's page, blank (to be made) and filled (made) */
+  --cb-card-edge: rgba(28, 31, 38, .09); --cb-sep: #E4E5E8; --cb-fill: #F0F1F3;
+  --cb-cal: #EEF0F2; --cb-cal-head: #DFE2E6;
+  /* (a page still to be made is a solid mid grey with its fold in paper, made a dark grey with written lines: in a squint
+     a solid page against the 할 일's hollow ring, 2026-11-27, the judges) */
+  --cb-doc: #CDD2D9; --cb-doc-edge: #C3C9D1; --cb-doc-fold: #FFFFFF; --cb-doc-made: #6C727C;
+  /* the goal: a light warm surface with a warm hairline, a bar of its orange down its leading edge as Calendar marks an
+     event, and a filled flag (2026-11-26 night: the quiet grey surface read as a disabled card; the user had accepted a
+     tinted goal that morning. 2026-11-27, the judges: in grey the apricot was the board's own grey, 241 on 242, and the
+     goal read as an empty slot; its vermilion #D4532B lay 10 degrees from the late red. The orange #C8610F is 27 degrees,
+     apart from the late red #C2352A; no outline round the card, which the lab had found alien on 11/25) */
+  --cb-goal-fill: #FFF9F4; --cb-goal-edge: #F1D3BC; --cb-goal-ink: #C8610F;
+  /* (the one card that rests lifted, a warm shadow under it: in grey it no longer sinks into the board) */
+  --cb-e-goal: 0 1px 2px rgba(28, 31, 38, .06), 0 8px 22px rgba(200, 97, 15, .16);
+  /* (older names the key schedule and the lens still use) */
+  --cb-hair: #DEDFE3; --cb-rule: #C5C9D0; --cb-chip: #EFF0F2;
+  /* the note's sand, a little deeper than the group band in grey (2026-11-26 night, the judges: #F4E9D1 on a band was
+     1.01:1 in grey and the note lost its outline), with a warm hairline */
+  --cb-sand: #F2E0B9; --cb-sand-edge: rgba(122, 92, 30, .16); --cb-sand-ink: #3B3322; --cb-sand-ink-2: #6B5F47;
+  --cb-late: #C2352A; --cb-late-tint: #FCEAE7;
+  --cb-blue: #2F5FD6; --cb-blue-soft: #EAF0FF; --cb-sel: #2F5FD6;
+  --cb-new: #D12A72;
+  /* type: one family. Titles 18, names 17, notes 16, the secondary line 14, a 일정's date 22. Nothing that says
+     something is under 14px (2026-11-26, the user twice: the text was too small) */
+  --cb-font: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --cb-t-title: 18px; --cb-t-name: 17px; --cb-t-note: 16px; --cb-t-meta: 14px; --cb-t-date: 22px;
+  /* shape, concentric: a card 14, a note 10, a tag 6, round faces and pills */
+  --cb-r-card: 14px; --cb-r-note: 10px; --cb-r-tag: 6px;
+  /* elevation: one resting shadow, one lifted; a note's own, warmer */
+  --cb-e1: 0 1px 2px rgba(28, 31, 38, .05), 0 3px 10px rgba(28, 31, 38, .05);
+  --cb-e2: 0 2px 6px rgba(28, 31, 38, .08), 0 12px 28px rgba(28, 31, 38, .12);
+  --cb-e-note: 0 1px 2px rgba(90, 64, 20, .10), 0 4px 10px rgba(90, 64, 20, .10);
+  /* rings for the passing states, the same on every kind (they keep their width on screen at any zoom) */
+  --cb-ring-sel: 0 0 0 calc(2.5px * var(--inv, 1)) var(--cb-sel), 0 0 0 calc(7px * var(--inv, 1)) rgba(47, 95, 214, .18);
+  --cb-ring-new: 0 0 0 calc(2px * var(--inv, 1)) var(--cb-new), 0 0 0 calc(6px * var(--inv, 1)) rgba(209, 42, 114, .14);
+  --cb-ring-drop: 0 0 0 calc(4px * var(--inv, 1)) rgba(47, 95, 214, .32);
+  --cb-ring-mine: 0 0 0 calc(2px * var(--inv, 1)) rgba(47, 95, 214, .45);
+}
+/* the paper figure: the same objects in ink on white, without shadows or the dot grid, with lines and edges dark enough
+   to print (2026-11-26, the lab took the ink direction's figure for it): black words; a black edge of 1.25px or more
+   round every object; the flow's arrows a step heavier (2.5px, a bigger head); faces in grey in a thin ink ring;
+   nothing that passes (NEW, the arrow dots, the line knobs, the lens bar, hover lifts). The goal's grey surface and a
+   note's sand would both print as a light grey, so each keeps a mark of its own in black and white: the goal a double
+   rule, a note a hatched top edge; a made page its written lines. A key under the board says what the marks mean
+   (legendItems in card-board.js).
+   (A border between 1 and 2px is drawn 1px wide, so an edge is thickened with a ring: --cb-e1, the resting shadow on
+   the screen, is a half-pixel ink ring on paper; a card's 1px edge and the ring make 1.5px) */
+html[data-board-mode="print"] {
+  --cb-ink: #000; --cb-ink-2: #000; --cb-ink-3: #3D3D3D; --cb-glyph: #000; --cb-line: #000; --cb-assign: #3D3D3D; --cb-assign-w: 2.5px;
+  --cb-bg: #FFFFFF; --cb-dot: transparent; --cb-sep: #8C9099; --cb-fill: #FFFFFF; --cb-goal-fill: #F1F1F1;
+  --cb-goal-edge: #000; --cb-goal-ink: #000; --cb-cal: #FFFFFF; --cb-cal-head: #E6E6E6; --cb-doc: #FFFFFF; --cb-doc-edge: #000; --cb-doc-fold: #000; --cb-doc-made: #3D3D3D;
+  --cb-hair: #A3A9B3; --cb-rule: #7A7F88; --cb-chip: #EFEFEF;
+  --cb-edge: #000; --cb-card-edge: #000; --cb-sand: #F4F4F4; --cb-sand-ink: #000; --cb-sand-ink-2: #3D3D3D; --cb-sand-edge: #000;
+  --cb-e1: 0 0 0 .5px var(--cb-edge); --cb-e2: var(--cb-e1); --cb-e-note: none; --cb-e-flat: var(--cb-e1);
+  /* the base paper preset (2026-11-27 night, the judges: the ink-ringed cards read as a patent drawing): a white page, the
+     cards' edges a grey hairline (their 1px border alone, no ring), no shadows; the dev figure is cut with an even outer
+     margin (dev/cards.html &mode=print). An empty shadow, not none, so the lists that add to it stay valid */
+  --cb-card-edge: #8C9099; --cb-e1: 0 0 0 0 transparent; --cb-e2: 0 0 0 0 transparent; --cb-e-flat: 0 0 0 0 transparent;
+}
+#card-viewport { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; background: var(--cb-bg); background-image: radial-gradient(var(--cb-dot) 1px, transparent 1.2px); background-size: 24px 24px; }
+html[data-board-mode="print"] #card-viewport { background-image: none; }
+#card-viewport.panning { cursor: grabbing; }
+#card-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+html[data-board-mode="print"] #card-stage { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+
+/* ---- lines: only "the earlier one must finish first" is an arrow (2px ink); a person's line is who does the work
+   (thin, no arrowhead); a picked item's reach is blue, what it waits on dashed grey ---- */
+.cb-links, .cb-over, .cb-hitlayer { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+/* (the lines' hit areas and end knobs stay over a card raised under the pointer, .cb-card:hover; notes stay over them) */
+.cb-over { z-index: 2; }
+.cb-links path { fill: none; stroke: var(--cb-line); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s; }
+/* a person's line: as wide as the arrows (each look sets --cb-assign-w to its arrows' width) and dashed, so it is told
+   from an arrow by its dashes and its lack of a head, not by a thinner stroke (2026-11-27, the user: "선 두께로만 구분하지
+   말고 그냥 선두께는 통일하고 선을 점선으로 바꿔줘") */
+.cb-links path.assign { stroke: var(--cb-assign); stroke-width: var(--cb-assign-w); stroke-linecap: round; stroke-dasharray: 5 7; }
+/* (the dot a person's line ends in, just outside its card's side: the line reads as joined, not as an arrow that lost
+   its head; it dims, lights and fades in with its line) */
+.cb-links .cb-assign-end { fill: var(--cb-assign); stroke: none; transition: opacity .2s; }
+.cb-links .cb-assign-end.selected { fill: var(--cb-sel); }
+.cb-links .cb-assign-end.dim { opacity: .14; }
+.cb-links .cb-assign-end.fresh { opacity: 0; }
+.cb-links .cb-assign-end.appear { animation: cb-line-in .42s ease-out both; }
+/* a smaller work's tie to the bigger work it is part of (card-board.js partTie): thin, no head, like an outline's */
+.cb-links path.tie { stroke: var(--cb-ink-3); stroke-width: 1.5; }
+.cb-links path.memo { stroke: var(--cb-ink-3); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.cb-links path.selected { stroke: var(--cb-sel); stroke-width: 3.2; }
+.cb-links path.dim, .cb-links path.fdim, .cb-links .cb-stub.dim { opacity: .14; }
+.cb-links path.impact.down { stroke: var(--cb-blue); stroke-width: 2.8; }
+.cb-links path.impact.up { stroke: var(--cb-ink-3); stroke-width: 2.2; stroke-dasharray: 7 5; }
+/* a line into the goal is never drawn: work that leads only to it ends at a small flag (the cards' own flag glyph) with
+   the goal's short name, work after it starts from one (2026-11-26: a bare flag did not say it was the goal); in the
+   secondary grey, no colour of its own */
+.cb-links .cb-stub path { stroke: var(--cb-line); stroke-width: 2; }
+/* (the goal's own orange flag, filled, so the small flag is the goal's: 2026-11-26 night) */
+.cb-links .cb-stub path.flag { fill: var(--cb-goal-ink); stroke: var(--cb-goal-ink); stroke-width: 1.6; stroke-linejoin: round; }
+.cb-links .cb-stub text { font: 600 var(--cb-t-meta)/1 var(--cb-font); fill: var(--cb-ink-2); letter-spacing: -0.01em; }
+/* a two-way pair is one line with a head at each end; the link back's copy of it is only there to be picked */
+.cb-links path.twin { stroke: none; }
+/* the paper figure: the flow a step heavier with a bigger head, a person's line 2px dark grey (its tokens), a smaller
+   work's tie thin (a picked line keeps its own width) */
+html[data-board-mode="print"] .cb-links .flow path:not(.assign):not(.memo):not(.tie):not(.selected), html[data-board-mode="print"] .cb-links .cb-stub path:not(.flag) { stroke-width: 2.5; }
+html[data-board-mode="print"] .cb-links .flow path.tie { stroke-width: 1.25; }
+html[data-board-mode="print"] .cb-links path[marker-end="url(#cb-arrow)"] { marker-end: url(#cb-arrow-ink); }
+html[data-board-mode="print"] .cb-links path[marker-start="url(#cb-arrow)"] { marker-start: url(#cb-arrow-ink); }
+.cb-links path.fresh { opacity: 0; }
+.cb-links path.appear { animation: cb-line-in .42s ease-out both; }
+@keyframes cb-line-in { from { opacity: 0; } to { opacity: 1; } }
+.cb-hitlayer .cb-hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
+.cb-over .cb-knob { fill: #fff; stroke: var(--cb-blue); stroke-width: 2.5; pointer-events: all; cursor: grab; }
+.cb-over .cb-knob:hover { fill: var(--cb-blue-soft); }
+.cb-over .cb-knob.picked { fill: var(--cb-sel); stroke: #fff; stroke-width: 2.5; }
+/* (no knobs on the paper figure; a press near a line's end still takes that end) */
+html[data-board-mode="print"] .cb-over .cb-knob { display: none; }
+.cb-stage.relinking .cb-knob, .cb-stage.relinking .cb-hit { pointer-events: none; }
+.cb-over .cb-drag { fill: none; stroke: var(--cb-blue); stroke-width: 2.4; stroke-dasharray: 6 5; }
+.cb-over .cb-drag.snapped { stroke-dasharray: none; stroke-width: 2.8; }
+/* dragging a line's end: the target's side anchors; the one it will catch on fills, with a halo */
+.cb-over .cb-snap { fill: #fff; stroke: var(--cb-blue); stroke-width: 2; pointer-events: none; }
+.cb-over .cb-snap.on { fill: var(--cb-blue); stroke: #fff; stroke-width: 2.5; }
+.cb-over .cb-snap-halo { fill: rgba(47, 95, 214, .18); stroke: none; pointer-events: none; animation: cb-snap .9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes cb-snap { from { opacity: .5; } to { opacity: 1; } }
+
+/* ---- every item: placed by the board, the same font and ink ---- */
+.cb-cards { position: absolute; left: 0; top: 0; }
+.cb-card { position: absolute; left: 0; top: 0; box-sizing: border-box; font-family: var(--cb-font); color: var(--cb-ink); cursor: grab;
+  transition: box-shadow .15s, opacity .3s, border-color .15s, background-color .2s, scale .42s cubic-bezier(.2, .9, .3, 1.3); will-change: transform; }
+.cb-card.dragging { cursor: grabbing; z-index: 6; }
+/* the card under the pointer, and a card marked new, over its neighbours: a neighbour standing close under it (a smaller
+   work 28px under the bigger one, a stack of parallel work) laid its hover margin over this card's bottom arrow dot and its
+   NEW pill, and a press there took the neighbour (2026-11-27). Notes stay over cards */
+.cb-card.cb-cell:hover, .cb-card.kind-person:hover, .cb-card.cb-cell.is-new, .cb-card.cb-cell.is-changed, .cb-card.kind-person.is-new, .cb-card.kind-person.is-changed { z-index: 2; }
+/* (text-wrap: pretty keeps a last line from holding one word alone: "양손 조작 연구실 예산안 / 작성", "… / 보셨나요?",
+   2026-11-26, the judges) */
+.cb-title { font-size: var(--cb-t-title); line-height: 1.36; font-weight: 600; letter-spacing: -0.012em; word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+/* the date token: month/day bold in even figures, the weekday light beside it ("12/15 화"), the same everywhere */
+.cb-dt { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cb-dt b { font-weight: 600; color: var(--cb-ink); letter-spacing: -0.01em; }
+.cb-dt small { font-size: 1em; font-weight: 500; color: var(--cb-ink-2); }
+.cb-dt i { font-style: normal; font-weight: 500; color: var(--cb-ink-3); margin-right: -1px; }
+
+/* ---- the one card: white, rounded 14, a hairline edge and one soft resting shadow; a leading slot on its left that says
+   what it is, then the title and one secondary line ---- */
+.cb-card.cb-cell { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: start; width: 252px; padding: 13px 16px 14px 14px;
+  background: var(--cb-paper); border: 1px solid var(--cb-card-edge); border-radius: var(--cb-r-card); box-shadow: var(--cb-e1); }
+.cb-card.cb-cell:hover, .cb-card.cb-cell.dragging { box-shadow: var(--cb-e2); }
+.cb-text { min-width: 0; }
+.cb-lead { display: flex; align-items: center; justify-content: center; color: var(--cb-glyph); }
+.cb-lead .g { display: block; width: 22px; height: 22px; }
+/* (the round box and the flag stand on the title's first line in one 24px slot, so their titles start at one place; the
+   page is as tall as the title and the line under it; the calendar leaf one width on every 일정, so their titles start
+   at one place too) */
+.cb-lead.check, .cb-lead.flag { width: 24px; height: 24.5px; }
+.cb-lead.doc { width: 32px; padding-top: 1px; }
+.cb-lead.date { align-self: start; }
+/* 일정's calendar leaf (2026-11-26 night, the judges and the user: in a squint an undated 일정 passed for a 할 일, and
+   on most 일정 the title outweighed the date): a rounded grey leaf, the weekday on a strip at its top, the date big under
+   it, the 일정's hero; no date, a big "?" in the same place */
+.cb-cal { display: flex; flex-direction: column; align-items: stretch; width: 66px; box-sizing: border-box; overflow: hidden; border-radius: 10px; background: var(--cb-cal); text-align: center; font-variant-numeric: tabular-nums; }
+.cb-cal small { display: block; padding: 2px 0 1px; background: var(--cb-cal-head); font: 600 var(--cb-t-meta)/18px var(--cb-font); color: var(--cb-ink-2); white-space: nowrap; }
+.cb-cal b { display: block; padding: 6px 2px 8px; font: 700 var(--cb-t-date)/24px var(--cb-font); letter-spacing: -0.03em; color: var(--cb-ink); white-space: nowrap; }
+.cb-cal.none b { color: var(--cb-ink-3); }
+/* (on paper the leaf is white: an ink edge keeps its shape, its weekday strip a light grey) */
+html[data-board-mode="print"] .cb-cal { border: 1.25px solid var(--cb-edge); }
+/* (a rough date said in words that are not a month and its part, "내년 봄": smaller, and it may wrap) */
+.cb-cal.long b { font-size: 15px; line-height: 19px; white-space: normal; word-break: keep-all; padding: 6px 3px 7px; }
+/* the secondary line: plain words in the secondary grey, a dot between them; what is still missing a soft tag */
+.cb-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 5px; font: 500 var(--cb-t-meta)/20px var(--cb-font); color: var(--cb-ink-2); font-variant-numeric: tabular-nums; }
+.cb-st { white-space: nowrap; }
+.cb-st + .cb-st::before { content: '·'; margin-right: 6px; font-weight: 500; color: var(--cb-ink-3); }
+.cb-st b { font-weight: 600; color: var(--cb-ink); }
+.cb-st.kind { font-weight: 600; }
+.cb-st.soon, .cb-st.today { color: var(--cb-ink); font-weight: 650; }
+.cb-st.late, .cb-st.late .cb-dt b, .cb-st.late .cb-dt small, .cb-st.late .cb-dt i { color: var(--cb-late); font-weight: 650; }
+/* (a 일정 after its day: D+1 in the tertiary grey, its title and date as they were; it is neither late nor done,
+   2026-11-27, the user) */
+.cb-st.done, .cb-st.past { color: var(--cb-ink-3); }
+/* (만듦 is a secondary word like the rest; the filled page already says it is made) */
+.cb-st.made { color: var(--cb-ink-2); font-weight: 500; }
+.cb-tag { display: inline-flex; align-items: center; height: 22px; box-sizing: border-box; padding: 0 8px; border-radius: var(--cb-r-tag); background: var(--cb-fill); color: var(--cb-ink-2); font: 500 var(--cb-t-meta)/1 var(--cb-font); white-space: nowrap; }
+/* a person far from this work, whose line would cross the board: their name, a secondary word at the end of the line,
+   "기한 ? · 나" (2026-11-27, the judges: a face squeezed into a 16px disc in a white pill was a smudge and a third pill
+   style; the face stays for the person on the board) */
+.cb-st.who { color: var(--cb-ink-2); font-weight: 500; }
+.cb-tag + .cb-st.who::before { content: '·'; margin-right: 6px; font-weight: 500; color: var(--cb-ink-3); }
+/* which "기한 ?" tags show (html[data-cb-due], set before the board is measured by public/looks/look.js from ?due= or
+   localStorage aiplan.dueTags): all (the default, the 11/24 rule), near (only on a 할 일 whose next item is a dated
+   일정; the board marks the others far), off. A line left with nothing to show goes (2026-11-27, the design audit E1:
+   50 of 54 할 일 wore "기한 ?"; the user decides) */
+html[data-cb-due="off"] .cb-tag.due, html[data-cb-due="near"] .cb-tag.due.far { display: none; }
+/* a ticked 할 일 whose only second line was that tag: its done words hide with it, so ticking changes no size */
+html[data-cb-due="off"] .cb-st.done.due-slot, html[data-cb-due="near"] .cb-st.done.due-slot.far { display: none; }
+html[data-cb-due="off"] .cb-sub:not(:has(> :not(.cb-tag.due, .cb-st.done.due-slot))), html[data-cb-due="near"] .cb-sub:not(:has(> :not(.cb-tag.due.far, .cb-st.done.due-slot.far))) { display: none; }
+html[data-cb-due="off"] .cb-tag.due + .cb-st.who::before, html[data-cb-due="near"] .cb-tag.due.far + .cb-st.who::before { content: none; }
+html[data-cb-due="off"] .cb-st.done.due-slot + .cb-st.who::before, html[data-cb-due="near"] .cb-st.done.due-slot.far + .cb-st.who::before { content: none; }
+/* (on paper the words stay words: a due day "~12/10 목" in line with the title; a blank ("기한 ?") or a check ("확인
+   필요") an ink-edged tag, so what is not known yet is still seen; a late day keeps its red with a heavier edge, so it
+   still stands out printed in black and white, where its red is a grey) */
+html[data-board-mode="print"] .cb-tag { background: transparent; box-shadow: inset 0 0 0 1.25px var(--cb-edge); }
+html[data-board-mode="print"] .cb-st.late { box-shadow: inset 0 0 0 2px var(--cb-late); border-radius: var(--cb-r-tag); padding: 0 6px; }
+
+/* 할 일: a round checkbox, the only thing ticked (as in Reminders); a ticked one fills with ink and its title steps back */
+.cb-check { display: grid; place-items: center; box-sizing: border-box; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1.75px solid var(--cb-glyph); background: var(--cb-paper); color: transparent; cursor: pointer; transition: background-color .12s, border-color .12s, color .12s; }
+.cb-check .g { width: 16px; height: 16px; }
+button.cb-check:hover { border-color: var(--cb-ink-2); color: var(--cb-glyph); }
+.cb-check.on { background: var(--cb-ink); border-color: var(--cb-ink); color: #fff; }
+span.cb-check { cursor: inherit; }
+.cb-card.cb-cell.done { box-shadow: var(--cb-e-flat, none); }
+.cb-card.kind-task.done .cb-title { color: var(--cb-ink-3); }
+/* (on paper the checkbox is ink, 1.5px like the card's edge) */
+html[data-board-mode="print"] .cb-check { border-color: var(--cb-edge); box-shadow: 0 0 0 .5px var(--cb-edge); }
+
+/* 일정: its calendar leaf; only where it stands in time in the secondary line (D-18, 오늘, D+1). A 일정 marked done
+   steps back; one whose day has passed does not. One whose title would take three lines beside its leaf is the goal's
+   width (wide, set by the board:
+   2026-11-27, the judges, '심사위원 교수님들께 원고 보내기' outweighed its date) */
+.cb-card.kind-milestone.done .cb-cal b, .cb-card.kind-milestone.done .cb-title { color: var(--cb-ink-3); }
+/* a 일정 whose day has passed (data-passed, card-board.js): its tile steps back, the header and the number quieter, the
+   title as it was and the words still D+n (2026-11-27 night, the judges: a passed tile looked live; the user keeps the
+   D-day words, no 끝남). The looks colour the hook (public/looks/*.css) */
+.cb-card.kind-milestone[data-passed] .cb-cal { background: var(--cb-fill); }
+.cb-card.kind-milestone[data-passed] .cb-cal small { background: transparent; color: var(--cb-ink-3); }
+.cb-card.kind-milestone[data-passed] .cb-cal b { color: var(--cb-ink-3); font-weight: 600; }
+.cb-card.cb-cell.kind-milestone.wide { width: 300px; }
+
+/* 결과물: a page with a folded corner, as tall as the title and its line; a solid mid-grey page, its fold in paper,
+   while it is still to be made, dark with written lines once made; never ticked (2026-11-26 night, the judges: the small
+   outline page and the round checkbox were one faint smudge in a squint; 2026-11-27: the light page was still an outline
+   like the ring in a squint). On paper a white page in an ink outline, a made one filled */
+.cb-doc { display: block; width: 32px; height: 40px; overflow: visible; }
+.cb-doc .pg { fill: var(--cb-doc); stroke: var(--cb-doc-edge); stroke-width: 1.6; stroke-linejoin: round; }
+.cb-doc .fold { fill: none; stroke: var(--cb-doc-fold); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.cb-doc .ln { fill: none; stroke: var(--cb-paper); stroke-width: 1.8; stroke-linecap: round; }
+.cb-doc.made .pg { fill: var(--cb-doc-made); stroke: var(--cb-doc-made); }
+.cb-doc.made .fold { stroke: var(--cb-paper); stroke-opacity: .7; }
+
+/* 목표: the same card, the only one filled, a light warm surface with a warm hairline, a bar of its orange down the
+   leading edge as Calendar marks an event, a filled flag and a bolder title (2026-11-26 night: the quiet grey surface
+   read as a disabled card; the user had accepted such a tinted goal that morning, and found the pennant on a pole tacky
+   and the dark goal heavy. 2026-11-27, the judges: in grey the apricot surface was the board's own grey and the goal read
+   as an empty slot, the flattest card on the board; the bar keeps it apart in grey and in a squint without an outline
+   round the card, which the lab had found alien on 11/25) */
+.cb-card.cb-cell.kind-goal { width: 300px; padding-left: 18px; background: linear-gradient(90deg, var(--cb-goal-ink) 0 6px, transparent 6px) border-box, var(--cb-goal-fill); border-color: var(--cb-goal-edge); border-left-color: var(--cb-goal-ink); box-shadow: var(--cb-e-goal); }
+.cb-card.kind-goal .cb-lead { color: var(--cb-goal-ink); }
+.cb-card.kind-goal .cb-lead .g { width: 24px; height: 24px; }
+.cb-card.kind-goal .cb-title { font-weight: 700; }
+/* (on paper: a light grey surface inside a double rule, two ink rules with paper between, the only double edge on the
+   board) */
+html[data-board-mode="print"] .cb-card.cb-cell.kind-goal { padding-left: 14px; background: var(--cb-goal-fill); border-color: var(--cb-edge); box-shadow: 0 0 0 .5px var(--cb-edge), 0 0 0 2.5px var(--cb-paper), 0 0 0 4px var(--cb-edge); }
+
+/* ---- people: a round face in a white ring, the name under it, whole (it wraps, never "…", 2026-11-26) ---- */
+.cb-card.kind-person { width: 156px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; }
+.cb-shape { position: relative; }
+.cb-face { width: 92px; height: 92px; flex: none; box-sizing: border-box; border-radius: 50%; background: #fff; border: 4px solid #fff; box-shadow: 0 0 0 1px var(--cb-card-edge), 0 4px 12px rgba(28, 31, 38, .08); transition: box-shadow .15s; }
+.cb-face img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.cb-card.kind-person:hover .cb-face { box-shadow: 0 0 0 1px var(--cb-card-edge), 0 10px 24px rgba(28, 31, 38, .14); }
+.cb-pname { max-width: 156px; font: 600 var(--cb-t-name)/1.3 var(--cb-font); color: var(--cb-ink); text-align: center; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+/* a person joined only to the goal: their part under the name, a secondary word ("공저자", 2026-11-27) */
+.cb-pname .cb-role { display: block; margin-top: 1px; font: 500 var(--cb-t-meta)/20px var(--cb-font); color: var(--cb-ink-2); }
+.cb-face-edit { position: absolute; top: 66px; left: calc(50% + 24px); width: 26px; height: 26px; border-radius: 50%; border: 0; background: #fff; color: #3A4150; font-size: 14px; line-height: 26px; padding: 0; cursor: pointer; box-shadow: 0 0 0 1px var(--cb-hair), 0 2px 8px rgba(27, 31, 39, .15); opacity: 0; transition: opacity .15s; z-index: 2; }
+.cb-card.kind-person:hover .cb-face-edit, .cb-face-edit:focus-visible { opacity: 1; }
+/* (on paper: the face in grey in a thin ink ring, the same whether it is new or pointed at; a pick keeps its ring) */
+html[data-board-mode="print"] .cb-face, html[data-board-mode="print"] .cb-card:hover .cb-face,
+html[data-board-mode="print"] .cb-card.is-new .cb-face, html[data-board-mode="print"] .cb-card.is-changed .cb-face { border-width: 3px; box-shadow: 0 0 0 1.25px var(--cb-edge); }
+html[data-board-mode="print"] .cb-card.selected .cb-face { box-shadow: 0 0 0 1.25px var(--cb-edge), var(--cb-ring-sel); }
+html[data-board-mode="print"] .cb-face img { filter: grayscale(1) contrast(1.06); }
+.cb-picker { position: fixed; z-index: 50; padding: 12px; border-radius: 14px; background: #fff; border: 1px solid var(--cb-hair); box-shadow: 0 12px 32px rgba(27, 31, 39, .18); font-family: var(--cb-font); }
+.cb-picker-head { font-size: 14px; font-weight: 700; color: var(--cb-ink); margin: 0 2px 8px; }
+.cb-picker-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.cb-picker-row span { width: 32px; font-size: 14px; color: var(--cb-ink-2); }
+.cb-picker-row button { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; padding: 0; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--cb-hair); cursor: pointer; background: #fff; }
+.cb-picker-row button:hover { box-shadow: 0 0 0 2px var(--cb-blue); }
+.cb-picker-row img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cb-picker-auto { margin-top: 2px; width: 100%; padding: 6px; border: 0; border-radius: 8px; background: #F1F3F7; color: var(--cb-ink-2); font: 500 14px var(--cb-font); cursor: pointer; }
+.cb-picker-auto:hover { background: var(--cb-blue-soft); color: var(--cb-blue); }
+
+/* ---- a note: a memo, a board question and a reference in one form (2026-11-26 evening, the user: "원래 내 가이드에
+   메모밖에 없었는데 참고, 말풍선, 하이퍼링크 이런게 다 같이 있는건 왜그런거야? ... 통일된 형태여야 해"). A sand note on its
+   card's top right corner, no line, no tilt, one width so a stack lines up; the same words at 16px; a question starts
+   with a "?" glyph and goes to the chat when pressed, a reference with a link glyph, its link title opening in a new tab
+   and its site under it in the secondary tone ---- */
+.cb-card.cb-note { z-index: 3; display: flex; align-items: flex-start; gap: 7px; width: 232px; padding: 9px 12px 10px; border-radius: var(--cb-r-note); background: var(--cb-sand); color: var(--cb-sand-ink); box-shadow: inset 0 0 0 1px var(--cb-sand-edge), var(--cb-e1); }
+.cb-card.cb-note:hover { box-shadow: inset 0 0 0 1px var(--cb-sand-edge), var(--cb-e2); }
+/* a board note's glyph is the button that takes it to the chat (the note itself is picked and moved like any note) */
+button.cb-note-g.cb-ask { border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 6px; }
+button.cb-note-g.cb-ask:hover { background: rgba(161, 106, 0, .14); }
+.cb-note-g { flex: none; display: grid; place-items: center; width: 18px; height: 22px; color: var(--cb-sand-ink); }
+.cb-note-g .g { width: 18px; height: 18px; }
+.cb-note-text { flex: 1; min-width: 0; }
+.cb-card.cb-note .cb-title { font: 500 var(--cb-t-note)/22px var(--cb-font); letter-spacing: -0.01em; color: var(--cb-sand-ink); }
+/* (a reference reads as the note's own words, 16px like any note, no underline; its site a quiet word after it: the
+   link glyph says it opens. An underlined title over its address read as a separate hyperlink, 2026-11-26 night) */
+.cb-card.cb-note a { display: block; color: inherit; text-decoration: none; pointer-events: auto; cursor: pointer; }
+.cb-card.cb-note .cb-title + a, .cb-card.cb-note a + a { margin-top: 3px; }
+.cb-card.cb-note .cb-link { font: 500 var(--cb-t-note)/22px var(--cb-font); letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+.cb-card.cb-note a:hover .cb-link { text-decoration: underline; text-underline-offset: 3px; }
+.cb-card.cb-note a small { font: 500 var(--cb-t-meta)/22px var(--cb-font); color: var(--cb-sand-ink-2); overflow-wrap: anywhere; }
+/* (a name that only says 참고: kept for the screen reader and for renaming) */
+.cb-card.cb-note .cb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* (on paper: a light sheet with an ink edge and a hatched top, its sticky strip; never dashed, a dashed edge being a blank
+   still to decide) */
+html[data-board-mode="print"] .cb-card.cb-note, html[data-board-mode="print"] .cb-card.cb-note:hover {
+  background: repeating-linear-gradient(-45deg, var(--cb-ink) 0 1px, transparent 1px 5px) 0 0 / 100% 7px no-repeat, var(--cb-sand); box-shadow: inset 0 0 0 1.25px var(--cb-sand-edge); }
+html[data-board-mode="print"] .cb-card.cb-note { padding-top: 12px; }
+html[data-board-mode="print"] .cb-card.cb-note.selected { box-shadow: inset 0 0 0 1.25px var(--cb-sand-edge), var(--cb-ring-sel); }
+
+/* ---- groups: a faint band under a lane's work with its name at the top left ---- */
+.cb-bands, .cb-groups { position: absolute; left: 0; top: 0; pointer-events: none; }
+/* (a little lighter than the notes' sand in grey, so a note on a band keeps its outline: 2026-11-26 night) */
+.cb-band { position: absolute; left: 0; top: 0; border-radius: 20px; background: rgba(28, 31, 38, .03); }
+html[data-board-mode="print"] .cb-band { background: #F3F4F5; }
+.cb-group { position: absolute; left: 0; top: 0; font: 600 var(--cb-t-meta)/20px var(--cb-font); color: var(--cb-ink-2); letter-spacing: .01em; white-space: nowrap; }
+
+/* ---- the paper figure's key (2026-11-26, from the ink direction): under the board, over an ink rule, the kinds and
+   lines this board shows, each a small drawing of its mark beside its name; words at 16px, the marks as tall as two
+   lines of the figure's smallest words, so the key reads at the size the board is printed (legendItems) ---- */
+/* (one row when it fits; else, .rows, columns as wide as its widest entry, --key-col, both set by the board, so a key
+   that wraps stays a table) */
+.cb-legend { position: absolute; left: 0; top: 0; display: none; pointer-events: none; }
+html[data-board-mode="print"] .cb-legend:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; box-sizing: border-box; padding-top: 18px; box-shadow: inset 0 1.25px 0 var(--cb-edge); font: 500 16px/1.3 var(--cb-font); color: var(--cb-ink); }
+html[data-board-mode="print"] .cb-legend.rows:not(:empty) { display: grid; grid-template-columns: repeat(auto-fill, var(--key-col, 200px)); justify-items: start; }
+.cb-key { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.cb-key-g { flex: none; display: block; width: 46px; height: 32px; overflow: visible; }
+.cb-key-g .k-edge, .cb-key-g .k-paper { fill: var(--cb-paper); }
+.cb-key-g .k-edge, .cb-key-g .k-ring { stroke: var(--cb-edge, var(--cb-ink)); stroke-width: 1.5; stroke-linejoin: round; }
+.cb-key-g .k-ring { fill: none; stroke-width: 1.25; }
+.cb-key-g .k-ink { fill: var(--cb-ink); }
+.cb-key-g .k-glyph, .cb-key-g .k-text, .cb-key-g .k-date, .cb-key-g .k-hatch { fill: none; stroke: var(--cb-ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.cb-key-g .k-text { stroke-width: 2; }
+.cb-key-g .k-text.k-bold { stroke-width: 2.8; }
+.cb-key-g .k-date { stroke-width: 3.6; }
+.cb-key-g .k-hatch { stroke-width: 1; stroke-linecap: butt; }
+.cb-key-g .k-hair { fill: none; stroke: var(--cb-sep); stroke-width: 1.25; }
+.cb-key-g .k-skin { fill: #8E8E8E; }
+.cb-key-g .k-note { fill: var(--cb-sand); stroke: var(--cb-sand-edge); stroke-width: 1.25; }
+/* (a 일정's calendar leaf: its weekday strip and a "12" in strokes; a made page filled, its lines in paper; the goal's
+   flag filled) */
+.cb-key-g .k-cal { fill: var(--cb-cal); stroke: var(--cb-ink); stroke-width: 1.1; }
+.cb-key-g .k-calhead { fill: none; stroke: var(--cb-ink); stroke-width: 2.2; }
+.cb-key-g .k-num { fill: none; stroke: var(--cb-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.cb-key-g .k-docfill { fill: var(--cb-doc-made); stroke: var(--cb-doc-made); stroke-width: 1.2; stroke-linejoin: round; }
+.cb-key-g .k-docline { fill: none; stroke: var(--cb-paper); stroke-width: 1.1; stroke-linecap: round; }
+.cb-key-g .k-paper.k-glyph { fill: var(--cb-paper); }
+.cb-key-g .k-flag { fill: var(--cb-goal-ink); }
+/* (the goal: its grey surface inside a double rule, a heavy ink edge with a paper line down its middle) */
+.cb-key-g .k-goal { fill: var(--cb-goal-fill); stroke: var(--cb-ink); stroke-width: 4.5; stroke-linejoin: round; }
+.cb-key-g .k-goal-rule { fill: none; stroke: var(--cb-paper); stroke-width: 1.5; stroke-linejoin: round; }
+.cb-key-g .k-flow { fill: none; stroke: var(--cb-line); stroke-width: 2.5; stroke-linecap: round; }
+.cb-key-g .k-assign { fill: none; stroke: var(--cb-ink-3); stroke-width: 1.25; }
+/* (a person's line in the key as on the board: its own colour, 2px, and the dot on the card's side) */
+.cb-key-g .k-who { stroke: var(--cb-assign); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 3.5 4.5; }
+.cb-key-g .k-who-end { fill: var(--cb-assign); stroke: none; }
+
+/* ---- passing states, the same on every kind: picked (blue ring), new or changed (pink ring and a NEW pill), a drop
+   target, a picked item's reach. The ring sits on the card, on a person's face ---- */
+.cb-card.cb-cell.selected, .cb-card.cb-cell.selected:hover, .cb-card.cb-note.selected, .cb-card.selected .cb-face { box-shadow: var(--cb-ring-sel), var(--cb-e1); }
+.cb-card.cb-cell.selected { border-color: var(--cb-sel); }
+.cb-card.cb-cell.drop-ok, .cb-card.drop-ok .cb-face { box-shadow: var(--cb-ring-drop), var(--cb-e2); }
+.cb-card.cb-cell.is-new, .cb-card.cb-cell.is-changed, .cb-card.cb-note.is-new, .cb-card.cb-note.is-changed,
+.cb-card.is-new .cb-face, .cb-card.is-changed .cb-face { box-shadow: var(--cb-ring-new), var(--cb-e1); }
+.cb-card.cb-cell.is-new, .cb-card.cb-cell.is-changed { border-color: var(--cb-new); }
+/* The mark of a new or changed item is ambient, one colour for both, told apart by its shape (2026-11-27 night, the user:
+   "새로 바뀜이라는 딱지가 너무 별로래. 이전처럼 엠비언트하고 우측 상단에 점이랑 가운데가 빈 점 찍고 ... 색상으로 구분하진 마"):
+   the card's ring in the change colour, and a dot on its top right corner, filled for a new item, hollow for a changed
+   one, as the drawn boards had (CHANGE_LOOK.dot). Pressed, it confirms the item. */
+.cb-new { position: absolute; top: -7px; right: -7px; z-index: 3; width: 16px; height: 16px; padding: 0; border: 2.5px solid #fff; border-radius: 50%; background: var(--cb-new); font-size: 0; color: transparent; cursor: pointer; box-shadow: 0 0 0 1px rgba(16, 24, 40, .08), 0 1px 4px rgba(16, 24, 40, .18); }
+.cb-new.chg { background: #fff; box-shadow: inset 0 0 0 3px var(--cb-new), 0 0 0 1px rgba(16, 24, 40, .08), 0 1px 4px rgba(16, 24, 40, .18); border-color: #fff; }
+.cb-new::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
+.cb-new:hover { transform: scale(1.2); }
+.cb-card.kind-person .cb-new { right: 18px; top: 0; }
+.cb-card.cb-note .cb-new { top: -7px; right: -7px; }
+/* notes on the card's top right corner cover that corner: the dot goes to the card's bottom right corner (note-right, set
+   by targets) */
+.cb-card.note-right > .cb-new { top: auto; bottom: -7px; right: -7px; left: auto; }
+.cb-card.kind-person.note-right .cb-new { top: 0; bottom: auto; right: auto; left: 18px; }
+/* the paper figure leaves out what is passing (new marks); a pick still shows, flat */
+html[data-board-mode="print"] .cb-new { display: none; }
+html[data-board-mode="print"] .cb-card.is-new, html[data-board-mode="print"] .cb-card.is-changed { --cb-ring-new: 0 0 #0000; }
+html[data-board-mode="print"] .cb-card.cb-cell.is-new, html[data-board-mode="print"] .cb-card.cb-cell.is-changed { border-color: var(--cb-card-edge); }
+#change-bar .cb-count.new i { border-color: var(--cb-new); background: var(--cb-new); }
+#change-bar .cb-count.changed i { border-color: var(--cb-new); background: #fff; }
+/* (the '확인 필요' count has no mark: its ring was the 할 일's tick drawn small, and read as one; 2026-11-27 night, 교수님,
+   윤준우, the lab) */
+#change-bar .cb-count.open i { display: none; }
+/* a change in steps (2026-11-25): what goes fades and shrinks, new items pop in, a changed item pulses pink once */
+.cb-card.entering { opacity: 0; scale: .82; }
+.cb-card.leaving { opacity: 0; scale: .9; pointer-events: none; transition: opacity .22s, scale .22s; }
+.cb-card.pulse { animation: cb-pulse 1.3s ease-out 1; }
+@keyframes cb-pulse { 0% { outline: calc(3px * var(--inv, 1)) solid rgba(209, 42, 114, .7); outline-offset: 0; } 100% { outline: calc(3px * var(--inv, 1)) solid rgba(209, 42, 114, 0); outline-offset: calc(22px * var(--inv, 1)); } }
+@media (prefers-reduced-motion: reduce) { .cb-card.pulse, .cb-links path.appear, .cb-links .cb-assign-end.appear { animation: none; } }
+#board-toast { position: absolute; top: 14px; left: 50%; transform: translate(-50%, -6px); z-index: 30; padding: 7px 14px; border-radius: 999px; background: rgba(27, 31, 39, .9); color: #fff; font: 600 14px/1.3 var(--cb-font, inherit); box-shadow: 0 6px 18px rgba(27, 31, 39, .18); opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; }
+#board-toast.on { opacity: 1; transform: translate(-50%, 0); }
+/* a schedule row or a person picked: those items clear, the rest faded */
+.cb-stage.focusing .cb-card.dim { opacity: .28; }
+.cb-card.cb-cell.hl { border-color: var(--cb-blue); }
+/* a picked item and what it touches: the work a change to it reaches (blue), what it waits on (grey); the rest faded */
+.cb-stage.impacting .cb-card.imp-dim { opacity: .26; }
+.cb-card.cb-cell.imp-down { background: #F6F9FF; border-color: #A9C1F5; }
+.cb-card.imp-down .cb-face { box-shadow: 0 0 0 2px #A9C1F5, var(--cb-e1); }
+.cb-card.cb-cell.imp-up { border-color: var(--cb-rule); }
+.cb-card.imp-down::after, .cb-card.imp-up::after { content: '영향'; position: absolute; top: -12px; left: 16px; z-index: 4; padding: 2px 9px; border-radius: 999px; background: var(--cb-blue); color: #fff; font: 600 var(--cb-t-meta)/1.4 var(--cb-font); box-shadow: 0 2px 6px rgba(47, 95, 214, .3); }
+.cb-card.imp-up::after { content: '먼저'; background: var(--cb-ink-2); box-shadow: none; }
+.cb-card.kind-person.imp-down::after, .cb-card.kind-person.imp-up::after { left: 50%; transform: translateX(-50%); top: -14px; }
+.cb-card.cb-cell.imp-mine, .cb-card.cb-note.imp-mine, .cb-card.imp-mine .cb-face { box-shadow: var(--cb-ring-mine), 0 8px 22px rgba(47, 95, 214, .14); }
+.cb-card.cb-cell.imp-mine { border-color: #A9C1F5; background: #F6F9FF; }
+/* (a pick on the paper figure lights what it touches without a soft shadow) */
+html[data-board-mode="print"] .cb-card.cb-cell.imp-mine, html[data-board-mode="print"] .cb-card.cb-note.imp-mine { box-shadow: var(--cb-ring-mine), var(--cb-e1); }
+html[data-board-mode="print"] .cb-card.imp-mine .cb-face { box-shadow: 0 0 0 1.25px var(--cb-edge), var(--cb-ring-mine); }
+html[data-board-mode="print"] .cb-card.imp-down::after { box-shadow: none; }
+.cb-caption { position: absolute; left: 0; top: 0; z-index: 7; padding: 6px 12px; border-radius: 999px; background: var(--cb-ink); color: #fff; font: 600 var(--cb-t-meta)/1.3 var(--cb-font); white-space: nowrap; pointer-events: none; box-shadow: 0 6px 16px rgba(27, 31, 39, .2); }
+.cb-caption[hidden] { display: none; }
+html[data-board-mode="print"] .cb-caption { box-shadow: none; }
+
+/* ---- the arrow handles: a small blue dot on each side of the card (a person's face), shown when the pointer comes near;
+   dragged onto another item, a new arrow (2026-11-25, the user: just a blue dot) ---- */
+.cb-card::before { content: ''; position: absolute; inset: -30px; z-index: -1; }
+.cb-card.cb-note::before { content: none; }
+.cb-connect { position: absolute; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; background: var(--cb-blue); padding: 0; font-size: 0; color: transparent; cursor: crosshair; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 2; box-shadow: 0 0 0 1px rgba(47, 95, 214, .35), 0 1px 3px rgba(27, 31, 39, .2); box-sizing: content-box; }
+.cb-connect::after { content: ''; position: absolute; inset: -6px; border-radius: 10px; }
+/* (the grab area reaches back to the card's side, over the few px between, so the pointer going from the card to the
+   handle never leaves both and the handle stays: 2026-11-27 night, the user: "파란색 핸들 잡으려고 하면 저 파란 핸들이
+   사라져 버린다"; it reaches 3px onto the card's edge, clear of the tick) */
+.cb-connect.right::after { left: -12px; }
+.cb-connect.left::after { right: -12px; }
+.cb-connect.top::after { bottom: -12px; }
+.cb-connect.bottom::after { top: -12px; }
+/* (the same size on screen at any zoom, its middle 16px off the card's side, and its grab area, 6px round it, never over
+   the card: --inv is 1 / the zoom when zoomed out; 2026-11-27 night, the user: zoomed out the blue handles could not be
+   seen, and grabbing one lost it; a larger grab area lay over a card's tick) */
+.cb-connect.top { top: calc(-7.5px - 16px * var(--inv, 1)); left: 50%; margin-left: -7.5px; }
+.cb-connect.bottom { bottom: calc(-7.5px - 16px * var(--inv, 1)); left: 50%; margin-left: -7.5px; }
+.cb-connect.left { left: calc(-7.5px - 16px * var(--inv, 1)); top: 50%; margin-top: -7.5px; }
+.cb-connect.right { right: calc(-7.5px - 16px * var(--inv, 1)); top: 50%; margin-top: -7.5px; }
+.cb-connect { transform: scale(var(--inv, 1)); }
+.cb-card:hover .cb-connect { opacity: 1; pointer-events: auto; }
+.cb-connect:hover { transform: scale(calc(1.35 * var(--inv, 1))); }
+.cb-stage.relinking .cb-connect { opacity: 0 !important; pointer-events: none; }
+.cb-card.dragging .cb-connect { opacity: 0; }
+.cb-stage.relinking .cb-card.drop-ok .cb-connect { opacity: .55 !important; }
+.cb-stage.link-picked .cb-connect { display: none; }
+html[data-board-mode="print"] .cb-connect, html[data-board-mode="print"] .cb-face-edit { display: none; }
+
+/* Shift and drag on the empty board: the box that picks the items it touches */
+.cb-marquee { position: absolute; z-index: 8; border: 1.5px solid var(--cb-blue); background: rgba(47, 95, 214, .08); border-radius: 4px; pointer-events: none; }
+/* an item's words being changed by the user */
+.cb-card.editing { cursor: text; }
+.cb-card [contenteditable="true"] { outline: 2px solid var(--cb-blue); outline-offset: 2px; border-radius: 4px; background: #fff; cursor: text; user-select: text; -webkit-user-select: text; }
+
+/* while the AI changes the board: it can be panned, zoomed and picked, not edited. The frame is the NEW pink, a gradient
+   that flows round the edge, with a soft glow breathing inward (2026-11-25, the user: the blue line was too weak) */
+#card-viewport.locked::after { content: ''; position: absolute; inset: 0; z-index: 9; pointer-events: none; padding: 4px;
+  background: linear-gradient(115deg, #F0388A 0%, #FF8CC6 22%, #B45CF5 45%, #F0388A 65%, #FF8CC6 85%, #F0388A 100%); background-size: 300% 300%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  animation: cb-lock-flow 3.2s linear infinite; }
+#card-viewport.locked::before { content: ''; position: absolute; inset: 0; z-index: 8; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 0 70px 6px rgba(240, 56, 138, .16), inset 0 0 160px 20px rgba(180, 92, 245, .08);
+  animation: cb-lock-glow 1.8s ease-in-out infinite alternate; }
+@keyframes cb-lock-flow { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
+@keyframes cb-lock-glow { from { opacity: .55; } to { opacity: 1; } }
+/* the frame's tab (2026-11-25): it hangs from the middle of the frame's top edge and says what the AI is doing */
+.cb-lock-tag { position: absolute; top: 0; left: 50%; z-index: 10; display: flex; align-items: center; gap: 9px; padding: 8px 20px 9px; border-radius: 0 0 14px 14px;
+  background: linear-gradient(115deg, #E42D84 0%, #C03AB6 35%, #9B4FEA 60%, #E42D84 100%); background-size: 300% 300%; animation: cb-lock-flow 3.2s linear infinite;
+  color: #fff; font: 700 14px/1.2 var(--cb-font); letter-spacing: -.01em; white-space: nowrap; box-shadow: 0 6px 18px rgba(228, 45, 132, .28);
+  opacity: 0; transform: translate(-50%, -100%); transition: opacity .25s, transform .35s cubic-bezier(.2, .9, .3, 1.2); pointer-events: none; }
+#card-viewport.locked .cb-lock-tag { opacity: 1; transform: translate(-50%, 0); }
+.cb-lock-tag.right { left: auto; right: 28px; transform: translate(0, -100%); }
+#card-viewport.locked .cb-lock-tag.right { transform: translate(0, 0); }
+.cb-lock-tag i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: cb-lock-dot .9s ease-in-out infinite alternate; }
+@keyframes cb-lock-dot { from { opacity: .35; transform: scale(.75); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { #card-viewport.locked::after, #card-viewport.locked::before, .cb-lock-tag, .cb-lock-tag i { animation: none; } }
+.cb-stage.locked .cb-card { cursor: default; }
+.cb-stage.locked .cb-connect, .cb-stage.locked .cb-face-edit, .cb-stage.locked .cb-knob { display: none; }
+.cb-stage.locked .cb-check, .cb-stage.locked .cb-new { pointer-events: none; }
+#reset-layout:disabled { opacity: .45; cursor: default; }
+
+/* the card board draws no image: no reference image to pass on, no original image to show; the paper figure toggle */
+body.card-board #reference-toggle, body.card-board #sketch-toggle { display: none !important; }
+#icon-toggle[aria-pressed="true"], #mode-toggle[aria-pressed="true"], #print-toggle[aria-pressed="true"], #projector-toggle[aria-pressed="true"] { color: #3563D8; }
+body.card-board #zoom { border-color: var(--cb-hair); border-radius: 12px; box-shadow: var(--cb-e1); font-family: var(--cb-font); }
+/* (the paper figure's ink ring is for the board's objects, not for the app's own buttons) */
+html[data-board-mode="print"] body.card-board #zoom { box-shadow: none; }
+body.card-board #change-bar { background: #fff; box-shadow: 0 0 0 1px var(--cb-hair), 0 2px 6px rgba(27, 31, 39, .05); color: var(--cb-ink-2); font-family: var(--cb-font); font-size: 14px; }
+
+/* the key schedule under the board, in the board's theme (2026-11-25; the panel itself was taken off the card board the
+   same day, these stay for a board that still shows it) */
+body.card-board #plan-schedule { background: var(--cb-bg); border-top: 1px solid var(--cb-hair); padding: 10px 14px 12px; font-family: var(--cb-font); box-shadow: 0 -6px 18px rgba(27, 31, 39, .04); }
+body.card-board .ps-col-head { font-size: 12px; font-weight: 600; color: var(--cb-ink-2); letter-spacing: .01em; margin: 0 2px 6px; }
+body.card-board .ps-col-head span { color: #9AA1AE; font-weight: 500; }
+body.card-board .ps-todo { gap: 5px; }
+body.card-board .ps-task { padding: 6px 10px 6px 12px; border: 1px solid var(--cb-hair); border-radius: 10px; background: #fff; box-shadow: inset 4px 0 0 var(--kc, #4C7CF0), 0 1px 2px rgba(27, 31, 39, .05); font-size: 13px; color: var(--cb-ink); gap: 8px; }
+body.card-board .ps-task:hover { box-shadow: inset 4px 0 0 var(--kc, #4C7CF0), 0 4px 12px rgba(27, 31, 39, .09); border-color: var(--cb-hair); }
+body.card-board .ps-task.active { border-color: var(--cb-blue); box-shadow: inset 4px 0 0 var(--kc, #4C7CF0), 0 0 0 3px rgba(47, 95, 214, .2); }
+body.card-board .ps-task i { width: 18px; height: 18px; line-height: 18px; background: #EEF0F4; color: var(--cb-ink-2); font-weight: 700; font-size: 11px; }
+body.card-board .ps-task.first { background: #fff; border-color: var(--cb-hair); }
+body.card-board .ps-task.first i { background: var(--kc, #4C7CF0); color: #fff; }
+body.card-board .ps-task.first .n { font-weight: 700; color: var(--cb-ink); }
+body.card-board .ps-task .n .why { color: var(--cb-ink-2); }
+body.card-board .ps-task .due { font-size: 12px; font-weight: 600; color: var(--cb-ink-2); font-variant-numeric: tabular-nums; }
+body.card-board .ps-task.soon .due { color: #3563D8; }
+body.card-board .ps-task.late .due, body.card-board .ps-task.dday .due { color: var(--cb-late); }
+body.card-board .ps-more { color: var(--cb-ink-2); }
+body.card-board .ps-cells { gap: 8px; }
+body.card-board .ps-day { border: 1px solid var(--cb-hair); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(27, 31, 39, .05), 0 4px 12px rgba(27, 31, 39, .05); color: var(--cb-ink); }
+body.card-board .ps-day:hover { border-color: var(--cb-hair); box-shadow: 0 1px 2px rgba(27, 31, 39, .06), 0 8px 20px rgba(27, 31, 39, .09); }
+body.card-board .ps-day.active { border-color: var(--cb-blue); box-shadow: 0 0 0 3px rgba(47, 95, 214, .2); }
+body.card-board .ps-day .d { background: none; border-bottom: 1px dashed #E3E6EC; border-radius: 12px 12px 0 0; padding: 7px 10px 6px; font-weight: 600; font-size: 12.5px; color: var(--cb-ink-2); text-align: left; }
+body.card-board .ps-day.now { border-color: #BFD0F7; }
+body.card-board .ps-day.now .d { background: none; color: var(--cb-blue); }
+body.card-board .ps-day.now .d::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--cb-blue); margin-right: 6px; vertical-align: 1px; }
+body.card-board .ps-day.period.goal .d { background: none; color: var(--cb-ink-2); }
+body.card-board .ps-day .t { padding: 6px 6px 8px; font-size: 12.5px; }
+body.card-board .ps-item { padding: 3px 6px; border-radius: 7px; font-size: 12.5px; color: var(--cb-ink); }
+body.card-board .ps-item:hover { border-color: transparent; background: #F3F5FA; }
+body.card-board .ps-item.active { border-color: transparent; background: var(--cb-blue-soft); color: var(--cb-blue); }
+body.card-board .ps-item .dt { color: #8A91A0; font-variant-numeric: tabular-nums; }
+body.card-board .ps-item.done { color: #9AA1AE; }
+body.card-board .ps-day-h.active .d { box-shadow: none; color: var(--cb-blue); }
+
+/* ==== the projector view (2026-11-27 evening, the user: on the beam projector the '기한 ?' tags and the red did not show,
+   and white cards melted into a near-white canvas): a mid-grey canvas, darker words, lines and tags, deeper reds, blues
+   and teals, a heavier line. The screen view keeps the designed colours; the paper figure is never touched
+   (html[data-projector="on"], app.js renderProjectorToggle) ==== */
+html[data-projector="on"]:not([data-board-mode="print"]) {
+  --cb-bg: #CDD1D8; --d-band: #C2C7CF;
+  --cb-ink: #0E1117; --cb-ink-2: #2B3038; --cb-ink-3: #3B414B; --cb-glyph: #565C66;
+  --cb-line: #1A1E25; --cb-assign: #464C56; --cb-assign-w: 3px;
+  --cb-fill: #D5D9E0; --cb-sep: #C9CDD4;
+  --cb-card-edge: rgba(16, 24, 40, .30);
+  --cb-late: #A8001C; --cb-late-tint: #FFD6DB;
+  --d-task: #0060C8; --d-task-hi: #004FA8; --d-task-ring: #0060C8;
+  --d-date: #00596B; --d-doc: #00611F; --d-doc-fill: #128A3A; --d-doc-tile: #CDEED7;
+  --d-goal: #A34000; --cb-goal-ink: #A34000; --cb-goal-edge: rgba(163, 64, 0, .45);
+  --cb-sand: #FFE27A; --cb-sand-edge: rgba(110, 72, 0, .5); --cb-sand-ink: #241D0C; --cb-sand-ink-2: #4A3F27; --d-note-glyph: #7A4F00;
+  --cb-new: #B5004F;
+}
+html[data-projector="on"]:not([data-board-mode="print"]) .cb-links path:not(.memo):not(.tie) { stroke-width: 3; }
+html[data-projector="on"]:not([data-board-mode="print"]) .cb-links .cb-stub path:not(.flag) { stroke-width: 3; }
+/* (colour and edge only, never a size: a card that grew would lay the board out anew) */
+html[data-projector="on"]:not([data-board-mode="print"]) .cb-tag { box-shadow: inset 0 0 0 1px rgba(16, 24, 40, .30); color: var(--cb-ink-2); }

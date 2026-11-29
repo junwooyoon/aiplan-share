@@ -1,0 +1,58 @@
+/* Lens display variant "trace" (길 따라 긋기, public/diagram/lens/trace.js, 2026-11-27 night). Nothing on the board steps
+   back: the answer is drawn on it in the one lens colour, the accent blue (neither the goal's orange nor the red of
+   lateness): a ring round a card the answer names, a small tab on that ring with the answer's word for it ("지금", or
+   the one reason line), and a highlighter band under the arrows the answer runs along, drawn in the arrows' direction.
+   Let go: all of it fades in 200ms. */
+html[data-lens-look="trace"] { --trace-blue: #0088FF; --trace-blue-ink: #0071E3; --trace-band: rgba(0, 136, 255, .30); --trace-tint: #EAF3FF; }
+
+/* the band: under the arrows (its group comes before the flow's in the lines' layer), round, drawn along the arrow */
+html[data-lens-look="trace"] .cb-links g.cb-trace { transition: opacity .2s; }
+html[data-lens-look="trace"] .cb-links g.cb-trace path.trace-band { fill: none; stroke: var(--trace-band); stroke-width: 16px; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 1;
+  animation: trace-draw var(--trace-t, 600ms) cubic-bezier(.45, .05, .35, 1) var(--trace-d, 0ms) both; }
+/* (the side work on the order: the same band, thinner) */
+html[data-lens-look="trace"] .cb-links g.cb-trace path.trace-band.branch { stroke-width: 9px; }
+html[data-lens-look="trace"] .cb-links g.cb-trace path.trace-band:not([d]) { display: none; }
+@keyframes trace-draw { 0% { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+
+/* the ring: on the visible shape (the card, a face), 2px, comes in from a little further out */
+html[data-lens-look="trace"] .cb-stage.trace-on .cb-card.trace-ring { z-index: 4; }
+/* (a note stuck on a lit card stays over it, as at rest: the raised card hid the bottom of the thesis board's "발표 자료는
+   아직 시작 안 함" and its ring ran over the note) */
+html[data-lens-look="trace"] .cb-stage.trace-on .cb-card.cb-note { z-index: 5; }
+html[data-lens-look="trace"] .cb-stage .cb-card.cb-cell.trace-ring, html[data-lens-look="trace"] .cb-stage .cb-card.trace-ring > .cb-shape {
+  outline: 2px solid var(--trace-blue); outline-offset: 3px; animation: trace-ring-in .45s cubic-bezier(.2, .8, .3, 1) var(--trace-ring-d, 0ms) both; }
+@keyframes trace-ring-in { 0% { outline-offset: 11px; outline-color: transparent; } 100% { outline-offset: 3px; outline-color: var(--trace-blue); } }
+
+/* the tab on the ring: the answer's word for this card. "지금": the blue itself, white words; a reason: the blue's tint
+   with a blue edge, the board's ink. Placed by trace.js (left, top) where it covers nothing */
+html[data-lens-look="trace"] .cb-card .cb-lens-why.trace-tab { position: absolute; z-index: 7; display: block; width: max-content; box-sizing: border-box; margin: 0;
+  padding: 2px 9px 3px; border-radius: 8px; background: var(--trace-blue-ink); color: #fff; box-shadow: none; font: 700 14px/20px var(--cb-font, system-ui); letter-spacing: -0.01em;
+  white-space: nowrap; pointer-events: none; transform-origin: 12px 100%; animation: trace-tab-in .24s cubic-bezier(.2, .8, .3, 1.15) calc(var(--trace-ring-d, 0ms) + 120ms) both; }
+html[data-lens-look="trace"] .cb-card .cb-lens-why.trace-tab[data-side="bottom"] { transform-origin: 12px 0; }
+html[data-lens-look="trace"] .cb-card .cb-lens-why.trace-tab.reason { padding: 5px 10px 6px; background: var(--trace-tint); color: var(--cb-ink, #1D1D1F); box-shadow: inset 0 0 0 2px var(--trace-blue);
+  font-size: 15px; font-weight: 600; line-height: 21px; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+html[data-lens-look="trace"] .cb-card .cb-lens-why.trace-tab.reason.late { color: var(--cb-late, #D70015); }
+@keyframes trace-tab-in { 0% { opacity: 0; transform: scale(.85); } 100% { opacity: 1; transform: scale(1); } }
+
+/* the bar (lens.css .cb-lens-bar): along the bottom too, when the top has the board under it (trace.js placeBar) */
+html[data-lens-look="trace"] .cb-lens-bar.trace-bar { animation: trace-fade-in .18s ease-out both; }
+html[data-lens-look="trace"] .cb-lens-bar[data-at="bottom"] { top: auto; bottom: 22px; }
+html[data-lens-look="trace"] .cb-lens-bar[data-at="bottom-left"] { top: auto; bottom: 22px; left: 16px; transform: none; }
+@keyframes trace-fade-in { 0% { opacity: 0; } 100% { opacity: 1; } }
+
+/* let go: everything fades together */
+html[data-lens-look="trace"] .cb-stage.trace-leaving .cb-links g.cb-trace { opacity: 0; }
+html[data-lens-look="trace"] .cb-stage.trace-leaving .cb-card.cb-cell.trace-ring, html[data-lens-look="trace"] .cb-stage.trace-leaving .cb-card.trace-ring > .cb-shape { animation: trace-ring-out .2s ease-out forwards; }
+html[data-lens-look="trace"] .cb-stage.trace-leaving .cb-card .cb-lens-why.trace-tab, html[data-lens-look="trace"] .cb-lens-bar.trace-out { animation: trace-fade-out .2s ease-out forwards; pointer-events: none; }
+@keyframes trace-ring-out { 0% { outline-color: var(--trace-blue); } 100% { outline-color: transparent; } }
+@keyframes trace-fade-out { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-lens-look="trace"] .cb-links g.cb-trace path.trace-band { animation: none; stroke-dashoffset: 0; }
+  html[data-lens-look="trace"] .cb-stage .cb-card.cb-cell.trace-ring, html[data-lens-look="trace"] .cb-stage .cb-card.trace-ring > .cb-shape,
+  html[data-lens-look="trace"] .cb-card .cb-lens-why.trace-tab, html[data-lens-look="trace"] .cb-lens-bar.trace-bar { animation: none; }
+}
+/* the dev page's stills (trace.js: no top): drawn whole at once */
+html[data-lens-look="trace"] .cb-stage.trace-still .cb-links g.cb-trace path.trace-band { animation: none; stroke-dashoffset: 0; }
+html[data-lens-look="trace"] .cb-stage.trace-still .cb-card.cb-cell.trace-ring, html[data-lens-look="trace"] .cb-stage.trace-still .cb-card.trace-ring > .cb-shape, html[data-lens-look="trace"] .cb-stage.trace-still .cb-card .cb-lens-why.trace-tab { animation: none; }
+/* the paper figure: no bar (lens.css), the band and the ring as on screen */

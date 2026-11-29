@@ -1,0 +1,78 @@
+/* The board lens: what to do now / what to watch out for, asked in the chat (public/diagram/board-lens.js, 2026-11-26).
+   Calm, not alarming (2026-11-26, the user: the red version had cramped text and felt scary, "안보고 싶어"): lit cards
+   get a thin ring and a number, the rest of the board steps back. One note form everywhere (2026-11-26 night, the user:
+   "이 모든 정보를 잘 표현할 수 있는 통일된 형태여야 해"; the judges: the reasons were a second note, white speech bubbles with
+   a tail and an amber bar): a reason is the board's own sand note, its number in the leading slot where a note's glyph
+   stands, never covering a card, a face, a note or a line's end. One lens colour for all three answers, the accent blue,
+   neither the goal's orange nor the red of lateness; the bar's words tell which answer it is (2026-11-27 night, the
+   audit: the watch ring's amber read as the goal's orange, the ink ring as a pick). Red only inside a reason when
+   something is already late. The order (lens-flow) lights its path one card after another (--lens-i, board-lens.js). */
+/* The lens's colour and weights, for this file and the lens display variants (public/lens/<id>.css) alike (2026-11-27
+   night, the judges: the lens ring must stay told apart from the 1.5px task ring of the looks by weight, not by a second
+   colour): the accent, the ring (3px, a soft halo round it), the thin outline of the side work on the order, and the
+   number badge's fill */
+:root {
+  --lens-accent: #0088FF; --lens-color: var(--lens-accent); --lens-now: var(--lens-accent); --lens-watch: var(--lens-accent);
+  --lens-ring: 3px; --lens-ring-thin: 1.5px; --lens-ring-offset: 3px;
+  --lens-halo: drop-shadow(0 0 5px color-mix(in srgb, var(--lens-accent) 28%, transparent));
+  --lens-badge: var(--lens-accent); --lens-badge-ink: #FFFFFF;
+  --cb-sand-quiet: #F7F0DF;
+}
+html[data-board-mode="print"] { --cb-sand-quiet: #FAFAFA; }
+.cb-stage.lensing .cb-card.lens-dim { opacity: .42; filter: grayscale(.6); transition: opacity .3s, filter .3s; }
+.cb-stage.lensing .cb-links path { opacity: .25; transition: opacity .3s; }
+/* (the goal's small flags step back with the lines, their names too) */
+.cb-stage.lensing .cb-links .cb-stub text { opacity: .25; transition: opacity .3s; }
+/* (lens-in: a lit 일정's input from another 일정, drawn only while the lens lasts, board-lens.js hiddenInputs) */
+.cb-stage.lensing .cb-links path.lens-line, .cb-stage.lensing .cb-links path.lens-in { opacity: 1; }
+.cb-stage.lensing .cb-card.lens-on { --lens: var(--lens-now); z-index: 4; }
+.cb-stage.lensing.lens-watch .cb-card.lens-on { --lens: var(--lens-watch); }
+/* The ring follows the visible shape (2026-11-26): the card, a person's face; never the box round a face and its name.
+   A 3px ring and a soft halo, not a second frame (a 2px ring with an 11px solid halo read as a heavy double frame,
+   2026-11-26 night; a 2px ring passed for the looks' 1.5px task ring, 2026-11-27 night) */
+.cb-stage.lensing .cb-card.cb-cell.lens-on, .cb-stage.lensing .cb-card.lens-on > .cb-shape {
+  outline: var(--lens-ring) solid var(--lens); outline-offset: var(--lens-ring-offset); filter: var(--lens-halo); animation: cb-lens-in .6s cubic-bezier(.2, .8, .3, 1) 1; }
+/* the notes on a lit card stay on it, over the ring (a lit card covered the sticky on its corner), and step back, a paler
+   sand with quiet words, so the numbered notes read as the answer (2026-11-27, the judges: a lit card's memo at full
+   strength beside its reason was a second identical sand note, told apart only by the number) */
+.cb-stage.lensing .cb-card.cb-note:not(.lens-dim) { z-index: 5; --cb-sand: var(--cb-sand-quiet); --cb-sand-ink: var(--cb-ink-3); --cb-sand-ink-2: var(--cb-ink-3); }
+/* the order: the path lights one card after another along it (110ms apart), its numbers popping in after their ring;
+   the lines between lit cards come forward with them */
+.cb-stage.lensing.lens-flow .cb-card.cb-cell.lens-on, .cb-stage.lensing.lens-flow .cb-card.lens-on > .cb-shape { animation: cb-lens-in .5s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--lens-i, 0) * 110ms); }
+/* (the lens contract, 2026-11-27 night: the side work done alongside the numbered path keeps a thin outline and no number;
+   a 일정 is lit as a date anchor, its ring and no number) */
+.cb-stage.lensing.lens-flow .cb-card.cb-cell.lens-on[data-lens="between"], .cb-stage.lensing.lens-flow .cb-card.lens-on[data-lens="between"] > .cb-shape { outline-width: var(--lens-ring-thin); filter: none; }
+.cb-stage.lensing.lens-flow .cb-card .cb-lens-no { animation: cb-lens-pop .28s cubic-bezier(.2, .8, .3, 1.2) both; animation-delay: calc(var(--lens-i, 0) * 110ms + 140ms); }
+@keyframes cb-lens-pop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+/* the number, so the cards can be read in order; on the shape's top left, in the lens colour */
+.cb-card .cb-lens-no { position: absolute; left: -13px; top: -13px; z-index: 6; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--lens-badge); color: var(--lens-badge-ink); font: 700 14px/1 var(--cb-font); box-shadow: 0 0 0 2px var(--cb-paper); pointer-events: none; }
+/* the reason: the board's note (styles.css .cb-card.cb-note), 232px, sand, radius 10, 16px words, its number in the
+   leading slot; placed by board-lens.js (left, top) */
+.cb-card .cb-lens-why { position: absolute; left: 0; top: 0; z-index: 6; display: flex; align-items: flex-start; gap: 7px; width: 232px; box-sizing: border-box; padding: 9px 12px 10px; border-radius: var(--cb-r-note, 10px); background: var(--cb-sand); color: var(--cb-sand-ink); box-shadow: inset 0 0 0 1px var(--cb-sand-edge), var(--cb-e1); font: 500 var(--cb-t-note, 16px)/22px var(--cb-font); letter-spacing: -0.01em; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; pointer-events: none; }
+.cb-card .cb-lens-n { flex: none; display: grid; place-items: center; min-width: 20px; height: 20px; margin-top: 1px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: var(--lens-badge); color: var(--lens-badge-ink); font: 700 14px/1 var(--cb-font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cb-card .cb-lens-text { flex: 1; min-width: 0; }
+.cb-card .cb-lens-why p { margin: 0; }
+.cb-card .cb-lens-why p + p { margin-top: 6px; }
+.cb-card .cb-lens-why .late { color: var(--cb-late); font-weight: 600; }
+/* the bar: a quiet white pill saying what is shown and how to let it go, under the plan's title bar (board-lens.js sets
+   its top and picks the middle, the left or the right end, wherever nothing lies under it; placeBar). It never holds a
+   reason (2026-11-27 night) */
+.cb-lens-bar { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 31; padding: 8px 8px 8px 16px; border-radius: 999px; background: rgba(255, 255, 255, .96); color: var(--cb-ink); border: 1px solid var(--cb-sep); font: 500 14px/1.3 var(--cb-font, system-ui); box-shadow: var(--cb-e2); backdrop-filter: blur(6px); }
+.cb-lens-head { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.cb-lens-bar[data-at="left"] { left: 16px; transform: none; }
+.cb-lens-bar[data-at="right"] { left: auto; right: 16px; transform: none; }
+.cb-lens-bar b { font-weight: 700; }
+.cb-lens-head span { color: var(--cb-ink-2); }
+.cb-lens-bar button { border: 0; padding: 6px 12px; border-radius: 999px; background: var(--cb-fill); color: var(--cb-ink); font: 600 14px/1 var(--cb-font, system-ui); cursor: pointer; }
+.cb-lens-bar button:hover { background: var(--cb-sep); }
+@keyframes cb-lens-in { 0% { outline-offset: 12px; outline-color: transparent; } 100% { outline-offset: 3px; } }
+@media (prefers-reduced-motion: reduce) { .cb-stage.lensing .cb-card.lens-on, .cb-stage.lensing .cb-card.lens-on > .cb-shape, .cb-stage.lensing .cb-card .cb-lens-no { animation: none !important; } }
+html[data-board-mode="print"] .cb-lens-bar { display: none; }
+/* the paper figure (2026-11-26): the lens flat and in ink; a lit card keeps its ink edge; a reason is the paper note,
+   a light sheet with an ink edge and a hatched top */
+html[data-board-mode="print"] .cb-stage.lensing .cb-card.lens-on { box-shadow: none; }
+html[data-board-mode="print"] .cb-stage.lensing .cb-card.cb-cell.lens-on, html[data-board-mode="print"] .cb-stage.lensing .cb-card.lens-on > .cb-shape { filter: none; }
+html[data-board-mode="print"] .cb-stage.lensing .cb-card.cb-cell.lens-on { box-shadow: var(--cb-e1); }
+/* (the ring sits on the visible shape; a face keeps its own ink ring) */
+html[data-board-mode="print"] .cb-stage.lensing .cb-card.lens-on > .cb-shape.cb-face { box-shadow: 0 0 0 1.25px var(--cb-edge); }
+html[data-board-mode="print"] .cb-card .cb-lens-why { padding-top: 12px; background: repeating-linear-gradient(-45deg, var(--cb-ink) 0 1px, transparent 1px 5px) 0 0 / 100% 7px no-repeat, var(--cb-sand); box-shadow: inset 0 0 0 1.25px var(--cb-sand-edge); color: #000; }
