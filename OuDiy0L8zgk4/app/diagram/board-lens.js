@@ -13,7 +13,7 @@
 // 일해야해?", plan-flow.js): the main paths numbered 1 … n, lit one after another along the order, the side work lit
 // without a number, the rest stepping back; no reasons. This is the plain default the lens display variants
 // (public/diagram/lens/<id>.js, chosen in app.js) are measured against; they keep this function's contract.
-import { cardKind } from './card-geometry.js?v=mx2h00am';
+import { cardKind } from './card-geometry.js?v=mx2itrg8';
 
 //   lens: { intent: 'now' | 'watch' | 'flow', items: [{ id, why, step, between, anchor }], flow?, fromAnswer } | null (the
 //   lens contract, plan-lens.js lensContract): lit cards carry .lens-on, the rest .lens-dim (but a lit card's notes and

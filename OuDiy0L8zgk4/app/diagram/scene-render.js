@@ -1,8 +1,8 @@
 // Prototype: draws a scene (read from a sketch) as SVG with the plan's exact texts. Picture parts are cut
 // from the sketch: a sprite is drawn at its box, from its own place in the sketch or from `src`.
-import { urgencyOf } from './plan-model.js?v=mx2h00am';
-import { iconSvg, iconMark, iconFor } from './scene-icons.js?v=mx2h00am';
-import { isGapText, isSlotText, isGapFace, gapField } from './gaps.js?v=mx2h00am';
+import { urgencyOf } from './plan-model.js?v=mx2itrg8';
+import { iconSvg, iconMark, iconFor } from './scene-icons.js?v=mx2itrg8';
+import { isGapText, isSlotText, isGapFace, gapField } from './gaps.js?v=mx2itrg8';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const SIZE = { title: 0.034, large: 0.02, normal: 0.0155, small: 0.0125 };
 const inside = (p, s) => { const cx = (p.x0 + p.x1) / 2, cy = (p.y0 + p.y1) / 2; return cx >= s.x0 && cx <= s.x1 && cy >= s.y0 && cy <= s.y1; };

@@ -1,24 +1,24 @@
-import { createCanvas } from './canvas.js?v=mx2h00am';
-import { layoutPlan } from './diagram/layout.js?v=mx2h00am';
-import { renderScene } from './diagram/render.js?v=mx2h00am';
-import { clearMeasureCache } from './diagram/text.js?v=mx2h00am';
-import { normalizePlan, scheduleCells, DONE_KINDS, urgencyOf, todoOrder, todoFocus, delayImpact } from './diagram/plan-model.js?v=mx2h00am';
-import { setClockOffset, clockOffset, appNow, appToday } from './clock.js?v=mx2h00am';
-import { GREETING } from './greeting.js?v=mx2h00am';
-import { DEMO_STEPS, isDemoPlan, nextDemoStep } from './demo-script.js?v=mx2h00am';
-import { createCodexUI, runActive } from './codex-ui.js?v=mx2h00am';
-import { resolveReferences, referenceKey, referenceLabel, MAX_REFERENCES } from './diagram/references.js?v=mx2h00am';
-import { renderMarkdown } from './markdown.js?v=mx2h00am';
-import { effectiveDesign } from './diagram/document.js?v=mx2h00am';
-import { planSheets, rasterCalendarDays, sheetPhases, diagramKey, sceneTexts, periodCells } from './diagram/sheets.js?v=mx2h00am';
-import { renderScene as drawSketchScene, fitSceneText, NEXT_LOOK, cardNodeIds, DELAY_FLOW, delayTone } from './diagram/scene-render.js?v=mx2h00am';
-import { animateSceneEdit } from './diagram/scene-motion.js?v=mx2h00am';
-import { createCardBoard, CARD_KINDS, cardKind } from './diagram/card-board.js?v=mx2h00am';
-import { planChanges } from './diagram/changes.js?v=mx2h00am';
-import { nowSet, watchSet, namedIn, lensContract } from './diagram/plan-lens.js?v=mx2h00am';
-import { lensIntent, maybeQuestion } from './diagram/lens-intent.js?v=mx2h00am';
-import { flowSet, flowItems } from './diagram/plan-flow.js?v=mx2h00am';
-import * as baseLens from './diagram/board-lens.js?v=mx2h00am';
+import { createCanvas } from './canvas.js?v=mx2itrg8';
+import { layoutPlan } from './diagram/layout.js?v=mx2itrg8';
+import { renderScene } from './diagram/render.js?v=mx2itrg8';
+import { clearMeasureCache } from './diagram/text.js?v=mx2itrg8';
+import { normalizePlan, scheduleCells, DONE_KINDS, urgencyOf, todoOrder, todoFocus, delayImpact } from './diagram/plan-model.js?v=mx2itrg8';
+import { setClockOffset, clockOffset, appNow, appToday } from './clock.js?v=mx2itrg8';
+import { GREETING } from './greeting.js?v=mx2itrg8';
+import { DEMO_STEPS, isDemoPlan, nextDemoStep } from './demo-script.js?v=mx2itrg8';
+import { createCodexUI, runActive } from './codex-ui.js?v=mx2itrg8';
+import { resolveReferences, referenceKey, referenceLabel, MAX_REFERENCES } from './diagram/references.js?v=mx2itrg8';
+import { renderMarkdown } from './markdown.js?v=mx2itrg8';
+import { effectiveDesign } from './diagram/document.js?v=mx2itrg8';
+import { planSheets, rasterCalendarDays, sheetPhases, diagramKey, sceneTexts, periodCells } from './diagram/sheets.js?v=mx2itrg8';
+import { renderScene as drawSketchScene, fitSceneText, NEXT_LOOK, cardNodeIds, DELAY_FLOW, delayTone } from './diagram/scene-render.js?v=mx2itrg8';
+import { animateSceneEdit } from './diagram/scene-motion.js?v=mx2itrg8';
+import { createCardBoard, CARD_KINDS, cardKind } from './diagram/card-board.js?v=mx2itrg8';
+import { planChanges } from './diagram/changes.js?v=mx2itrg8';
+import { nowSet, watchSet, namedIn, lensContract } from './diagram/plan-lens.js?v=mx2itrg8';
+import { lensIntent, maybeQuestion } from './diagram/lens-intent.js?v=mx2itrg8';
+import { flowSet, flowItems } from './diagram/plan-flow.js?v=mx2itrg8';
+import * as baseLens from './diagram/board-lens.js?v=mx2itrg8';
 // the to-do list's first two items (ids), marked on the drawing
 // the app's time of day in Korea ('14:49'): an item due today is late once its time is past
 const appTime = () => new Date(appNow()).toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' });
@@ -26,9 +26,9 @@ const lateKey = plan => (plan ? [...(delayImpact(plan, appToday(), appTime())?.l
 // "1 지금", "2 다음" go on decided work only: not on an event, a deadline or the goal, nor on an item still to be
 // confirmed (2026-11-14, a thesis scenario: with no work decided yet, the open lab day itself was "1 지금")
 const nextTodos = plan => (plan ? todoOrder(plan, appToday()).filter(t => (t.node.kind || t.node.type) === 'task' && t.node.data?.status !== 'open').slice(0, 2).map(t => t.node.id) : []);
-import { nestedIds, partOf, cardTags } from './diagram/gaps.js?v=mx2h00am';
-import { linkLayerSvg, tagsGoUnder, tagBlock } from './diagram/plan-links.js?v=mx2h00am';
-import { pictureInk } from './diagram/picture-ink.js?v=mx2h00am';
+import { nestedIds, partOf, cardTags } from './diagram/gaps.js?v=mx2itrg8';
+import { linkLayerSvg, tagsGoUnder, tagBlock } from './diagram/plan-links.js?v=mx2itrg8';
+import { pictureInk } from './diagram/picture-ink.js?v=mx2itrg8';
 
 const $ = s => document.querySelector(s);
 const state = { plans: [], versionPlans: new Map(), viewKey: null, settings: {}, current: null, mock: false, sending: false, fitted: null, scene: null, positions: {}, references: [], wrap: false,   // the wrapped one-screen view was removed (2026-10-20); a long plan is split into canvases instead
@@ -2096,7 +2096,7 @@ export async function loadFonts() {
   await openPlan(state.plans.some(p => p.id === last) ? last : state.plans[0].id);
   // Experiment add-on (experiment/public/client.js): reports what this page shows, or mirrors a participant's page
   // on the dashboard. It reaches the app only through this bridge; without the add-on the import fails quietly.
-  import('./experiment/client.js?v=mx2h00am').then(mod => mod.start?.({
+  import('./experiment/client.js?v=mx2itrg8').then(mod => mod.start?.({
     state, openPlan, drawPlan, renderMessages, showVersion, clockMoved, renderClockBadge, renderReferences, insets,
     get canvas() { return canvas; }, get viewport() { return canvas === rasterCanvas ? rasterViewport : canvas === cardCanvas ? cardViewport : svg; },
   })).catch(() => {});

@@ -5,7 +5,7 @@
 //   R4 an arrow whose first card is dated after its second
 //   R5 a task or result joined to no other work
 // (R1, no arrow between two 일정, is card-geometry.js scheduleChain.)
-import { cardKind, isGoal, scheduleChain } from './card-geometry.js?v=mx2h00am';
+import { cardKind, isGoal, scheduleChain } from './card-geometry.js?v=mx2itrg8';
 
 const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };
 const kindOf = n => n?.kind || n?.type;

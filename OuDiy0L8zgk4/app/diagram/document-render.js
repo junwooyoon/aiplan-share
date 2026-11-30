@@ -1,4 +1,4 @@
-import { color, finite, safeAsset } from './document.js?v=mx2h00am';
+import { color, finite, safeAsset } from './document.js?v=mx2itrg8';
 
 const esc = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const num = value => Math.round(value * 100) / 100;

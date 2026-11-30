@@ -1,6 +1,6 @@
 // Resolve references against the plan, never against client-supplied names.
-import { splitBands } from './layout.js?v=mx2h00am';
-import { normalizePlan } from './plan-model.js?v=mx2h00am';
+import { splitBands } from './layout.js?v=mx2itrg8';
+import { normalizePlan } from './plan-model.js?v=mx2itrg8';
 
 export const MAX_REFERENCES = 12;
 export const referenceKey = ref => `${ref.kind}:${ref.id}`;

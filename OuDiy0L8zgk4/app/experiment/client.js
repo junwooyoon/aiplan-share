@@ -7,7 +7,7 @@
 //  - On the dashboard's replay (/?replay=P01&board=…, this Mac only): draws a past session one step at a time,
 //    as the replay page sends them.
 // It touches the app only through the bridge app.js passes to start(); the app runs the same without it.
-import { setClockOffset, clockOffset } from '../clock.js?v=mx2h00am';
+import { setClockOffset, clockOffset } from '../clock.js?v=mx2itrg8';
 
 const $ = s => document.querySelector(s);
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);

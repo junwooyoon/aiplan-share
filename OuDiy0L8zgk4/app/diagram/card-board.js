@@ -26,9 +26,9 @@
 //    bands since 2026-11-27)
 //  - only the flow is drawn; picking an item shows what it touches: the work a change to it would reach, what it waits on
 //  - a line's end is dragged onto another item to join it there
-import { DONE_KINDS } from './plan-model.js?v=mx2h00am';
-import { CARD_W, COL, MARGIN, PERSON_W, toPx, cardKind, isMemo, isPerson, isGoal, flowLinkIds, impactOf, personWork, assignPortraits, portraitUrl, PORTRAITS, handovers, goalPeople, chainStarts } from './card-geometry.js?v=mx2h00am';
-import { arrangeTime, twoWay, goalShort, structureKey, linkSig, makeRoom, hashText } from './card-time.js?v=mx2h00am';
+import { DONE_KINDS } from './plan-model.js?v=mx2itrg8';
+import { CARD_W, COL, MARGIN, PERSON_W, toPx, cardKind, isMemo, isPerson, isGoal, flowLinkIds, impactOf, personWork, assignPortraits, portraitUrl, PORTRAITS, handovers, goalPeople, chainStarts } from './card-geometry.js?v=mx2itrg8';
+import { arrangeTime, twoWay, goalShort, structureKey, linkSig, makeRoom, hashText } from './card-time.js?v=mx2itrg8';
 export { cardKind };
 export const cardMarkup = (...a) => cardHtml(...a);
 

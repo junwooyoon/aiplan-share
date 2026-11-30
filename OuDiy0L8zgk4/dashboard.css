@@ -264,3 +264,13 @@ table.nt td.t { font-variant-numeric: tabular-nums; color: var(--muted, #6b7486)
 .rp-doc-page table.budget td.calc { background: #f6f7f9; }
 .rp-doc-page table.budget td.over { background: #ffedd5; color: #9a3412; }
 .rp-doc-page .budget-sum tr.sum td { background: #d9d9d9; font-weight: 600; text-align: center; }
+
+/* 2안: a scene written by a person, the lab's focus (2026-11-30) */
+.sh-field { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-weight: 600; font-size: 13.5px; }
+.sh-field textarea { font: 14px/1.55 inherit; font-weight: 400; padding: 8px 10px; border: 1px solid #cfd5df; border-radius: 8px; resize: vertical; }
+.sh-field code { font-size: 12px; background: #f1f3f6; padding: 0 3px; border-radius: 3px; }
+.sh-sum { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.sh-sum label { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 8px; font-size: 13px; }
+.sh-sum input { padding: 6px 8px; border: 1px solid #cfd5df; border-radius: 6px; }
+.sh-work { margin: 10px 0; }
+.sh-work #sh-work { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 13px; }

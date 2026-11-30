@@ -1,5 +1,5 @@
 // Text measurement. Browser: canvas measureText with the real font. Node (tests): width estimate.
-import { FONT } from './theme.js?v=mx2h00am';
+import { FONT } from './theme.js?v=mx2itrg8';
 
 let ctx = null;
 const cache = new Map();

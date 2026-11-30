@@ -2,13 +2,13 @@
 // → shows the next thing that happened (a message, a drawing, a tick, a date move with its card), ← goes back.
 // The left side is the app itself showing that moment (app/, drawn by app/experiment/client.js); the right side says
 // what the step is, shows the event cards sent by then and lists every step.
-import { esc, shortDay, periodText } from './common.js?v=mx2h00am';
-import { stepMessage, drawDoc, resetDocPick } from './replay-extra.js?v=mx2h00am';
+import { esc, shortDay, periodText } from './common.js?v=mx2itrg8';
+import { stepMessage, drawDoc, resetDocPick } from './replay-extra.js?v=mx2itrg8';
 
 const $ = s => document.querySelector(s);
 const KIND = { green: '✓', orange: '⚡', blue: '★', script: '📄' };
 // a facilitator's note as a card: its label (before " — ") says what it was (2026-11-30)
-const NOTE_KIND = label => (/대본|종이|브리프/.test(label) ? 'paper' : /교수 역할/.test(label) ? 'prof' : /메시지 카드/.test(label) ? 'msg' : /참가자|30초|설명/.test(label) ? 'speech' : 'fac');
+const NOTE_KIND = label => (/연구실 논의/.test(label) ? 'lab' : /대본|종이|브리프/.test(label) ? 'paper' : /교수 역할/.test(label) ? 'prof' : /메시지 카드/.test(label) ? 'msg' : /참가자|30초|설명/.test(label) ? 'speech' : 'fac');
 const mdLite = text => {
   const lines = String(text || '').split('\n'); let out = '', list = false;
   const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -58,7 +58,7 @@ const sceneHtml = (items, isNew) => {
   return html;
 };
 const eventCard = (c, isNew) => (c.kind === 'script'
-  ? `<article class="ev script${isNew ? ' new' : ''}"><div class="ev-when">🎬 ${c.n ? `장면 ${c.n}` : '장면'} · ${esc(c.day ? shortDay(c.day) : periodText(c.period))}</div><div class="beats">${sceneHtml(c.items, isNew)}</div></article>`
+  ? `<article class="ev script${isNew ? ' new' : ''}"><div class="ev-when">🎬 ${c.n ? `장면 ${c.n}` : '장면'} · ${esc(c.day ? shortDay(c.day) : periodText(c.period))}${c.by === 'human' ? ' · <span class="by">연구자가 씀</span>' : c.focus ? ' · <span class="by">AI · 연구실 중점</span>' : ''}</div><div class="beats">${sceneHtml(c.items, isNew)}</div></article>`
   : `<article class="ev ${esc(c.kind)}${isNew ? ' new' : ''}"><div class="ev-when">${KIND[c.kind] || ''} ${esc(c.day ? shortDay(c.day) : periodText(c.period))}</div>${c.items.map(i => `<p class="ev-text">${esc(i.text)}</p>`).join('')}</article>`);
 const frame = $('#rp-frame'), list = $('#rp-steps'), bar = $('#rp-bar');
 let data = null, n = 0, ready = false;
@@ -136,6 +136,6 @@ try {
   data = await (await fetch('app/data/replay.json')).json();
   list.innerHTML = data.steps.map((s, i) => `<li class="${esc(s.kind)}" data-n="${i}"><span class="n">${i}</span><span class="t">${esc(time(s.at))}</span><span class="what"><b>${esc(s.label)}</b>${esc(s.text)}</span></li>`).join('');
   n = Math.min(data.steps.length - 1, Math.max(0, Number(location.hash.slice(1)) || 0));
-  frame.src = `app/index.html?v=mx2h00am&replay=${encodeURIComponent(data.code)}&board=${encodeURIComponent(data.board.id)}`;
+  frame.src = `app/index.html?v=mx2itrg8&replay=${encodeURIComponent(data.code)}&board=${encodeURIComponent(data.board.id)}`;
   draw();
 } catch (err) { $('#rp-kind').textContent = `재연 기록을 읽지 못했습니다: ${err.message}`; }

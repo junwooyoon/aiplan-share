@@ -6,10 +6,10 @@
 //  - branches are separated by following paths (layered layout, long links get their own track)
 //  - at a commit node the plan continues; a dashed line marks it and earlier parts stay in place
 //  - under the diagram, a calendar lists the numbered events and tasks under each day
-import { C, SIZE } from './theme.js?v=mx2h00am';
-import { measure, wrap, lineHeight } from './text.js?v=mx2h00am';
-import { formatDate, numberSteps, deriveCalendar, assignFaces, gatherNodes, finishedNodes } from './plan-model.js?v=mx2h00am';
-import { layoutDocument } from './document-layout.js?v=mx2h00am';
+import { C, SIZE } from './theme.js?v=mx2itrg8';
+import { measure, wrap, lineHeight } from './text.js?v=mx2itrg8';
+import { formatDate, numberSteps, deriveCalendar, assignFaces, gatherNodes, finishedNodes } from './plan-model.js?v=mx2itrg8';
+import { layoutDocument } from './document-layout.js?v=mx2itrg8';
 
 const M = SIZE.margin;
 const box = (x, y, w, h) => ({ x, y, w, h });
